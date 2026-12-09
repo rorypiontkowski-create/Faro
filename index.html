@@ -602,6 +602,15 @@ function chip(el,bet){
   s.onclick=e=>{e.stopPropagation();delete S.bets[el.dataset.k];save();draw();};
   el.appendChild(s);
 }
+function fit(){
+  const m=document.querySelector('main');if(!m)return;
+  m.style.zoom=1;
+  const h=m.getBoundingClientRect().height,av=window.innerHeight;
+  const z=h>av?Math.max(.78,(av-2)/h):1;
+  m.style.zoom=z<1?z.toFixed(3):1;
+}
+addEventListener('resize',fit);addEventListener('orientationchange',fit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
 function draw(anim){
   $('chips').textContent=fmt(S.chips);$('risk').textContent=staked();
   $('turn').textContent=`${Math.min(S.turn,LAST)} / ${LAST}`;
@@ -632,7 +641,7 @@ function draw(anim){
   document.querySelectorAll('[data-amt]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.amt===amount));
   $('accuse').hidden=!S.accusable;
   $('deal').textContent=S.over?'Shuffle a new deck':S.turn===LAST?'Deal the last turn':'Deal the turn';
-  drawCall();
+  drawCall();fit();
 }
 function drawCall(){
   const on=!S.over&&S.turn===LAST;
