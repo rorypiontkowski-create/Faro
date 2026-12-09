@@ -372,28 +372,33 @@ const RHY=[[0,3,6,8,11,14],[0,2,3,6,8,10,11,14],[0,3,6,8,10,12,14],[0,3,4,6,8,11
 let NOISE=null;
 const PAMP=[1,.55,.32,.2,.12,.07];
 function ptone(f,t,d,g,lite){
-  g*=.85+Math.random()*.3;
-  const strings=lite||f<130?[0]:[-2.5,2.5];
+  g*=.8+Math.random()*.4;
+  const strings=lite?[0]:f<130?[0]:[-7,0,6];
+  // per-note filter: bright hammer strike that mellows quickly
+  const fl=AC.createBiquadFilter();fl.type='lowpass';fl.Q.value=.6;
+  fl.frequency.setValueAtTime(Math.min(9000,f*11),t);
+  fl.frequency.exponentialRampToValueAtTime(Math.max(600,f*3),t+.3);
+  fl.connect(MU.mg);
   PAMP.forEach((amp,i)=>{
     if(lite&&i>3)return;
-    const k=i+1,fk=f*k*Math.sqrt(1+.0004*k*k);
-    if(fk>7000)return;
-    const dec=d/(1+.9*i);
+    const k=i+1,fk=f*k*Math.sqrt(1+.0006*k*k);
+    if(fk>8000)return;
+    const dec=d/(1+1.1*i);
     strings.forEach(c=>{
       const o=AC.createOscillator(),v=AC.createGain();
       o.type='sine';o.frequency.value=fk;o.detune.value=c;
       const peak=g*amp/strings.length;
-      v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(peak,t+.004);
-      v.gain.exponentialRampToValueAtTime(peak*.35,t+.06);
+      v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(peak,t+.002);
+      v.gain.exponentialRampToValueAtTime(peak*.3,t+.09);
       v.gain.exponentialRampToValueAtTime(.0001,t+dec+.1);
-      o.connect(v);v.connect(MU.mg);o.start(t);o.stop(t+dec+.15);
+      o.connect(v);v.connect(fl);o.start(t);o.stop(t+dec+.15);
     });
   });
   // hammer thump
   if(!NOISE){const n=AC.sampleRate*.04|0,bf=AC.createBuffer(1,n,AC.sampleRate),da=bf.getChannelData(0);for(let i=0;i<n;i++)da[i]=(Math.random()*2-1)*(1-i/n);NOISE=bf;}
   const ns=AC.createBufferSource(),bp=AC.createBiquadFilter(),nv=AC.createGain();
-  ns.buffer=NOISE;bp.type='bandpass';bp.frequency.value=Math.min(4000,f*5);bp.Q.value=.8;
-  nv.gain.setValueAtTime(g*.5,t);nv.gain.exponentialRampToValueAtTime(.0001,t+.035);
+  ns.buffer=NOISE;bp.type='bandpass';bp.frequency.value=Math.min(4500,f*6);bp.Q.value=.9;
+  nv.gain.setValueAtTime(g*.7,t);nv.gain.exponentialRampToValueAtTime(.0001,t+.03);
   ns.connect(bp);bp.connect(nv);nv.connect(MU.mg);ns.start(t);
 }
 function musicStep(t){
@@ -411,12 +416,21 @@ function schedMusic(){
   const sp=60/92/4;
   while(MU.next<AC.currentTime+.4){musicStep(MU.next);MU.next+=sp;}
 }
-function setMusicVol(){if(MU.mg)MU.mg.gain.value=ST.vol*.8;}
+function setMusicVol(){if(MU.mg)MU.mg.gain.value=ST.vol*1.6;}
 function startMusic(){
   try{
     if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();
     if(AC.state==='suspended')AC.resume();
-    if(!MU.mg){MU.mg=AC.createGain();const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;MU.mg.connect(lp);lp.connect(AC.destination);}
+    if(!MU.mg){
+      MU.mg=AC.createGain();
+      const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6500;
+      MU.mg.connect(lp);lp.connect(AC.destination);
+      // small-room reverb from a generated impulse
+      const len=AC.sampleRate*1.3|0,ir=AC.createBuffer(2,len,AC.sampleRate);
+      for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}
+      const cv=AC.createConvolver();cv.buffer=ir;const wet=AC.createGain();wet.gain.value=.28;
+      lp.connect(cv);cv.connect(wet);wet.connect(AC.destination);
+    }
     setMusicVol();
     MU.next=AC.currentTime+.1;MU.on=true;
     MU.timer=setInterval(schedMusic,100);
