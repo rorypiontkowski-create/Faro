@@ -548,8 +548,8 @@ function tapRank(r,cop){
   if(!pairFirst){pairFirst={r,cop};S.line='Now tap the second rank.';draw();return;}
   if(pairFirst.r===r){resetPair();S.line='Two-rank bet cancelled.';draw();return;}
   const key='s'+Math.min(pairFirst.r,r)+'-'+Math.max(pairFirst.r,r),side=pairFirst.cop;
-  pairFirst=null;place(key,side);
-  if(S.bets[key]){S.line='Pair placed. Tap two more ranks, or 2 ranks to exit.';draw();}
+  resetPair();place(key,side);
+  if(S.bets[key]){S.line='Pair placed. Tap 2 ranks for another.';draw();}
 }
 function place(key,cop){
   if(S.over)return;
