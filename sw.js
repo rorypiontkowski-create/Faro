@@ -1,4 +1,4 @@
-const CACHE='faro-v2';
+const CACHE='faro-v3';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 const FONTS='https://fonts.googleapis.com/css2?family=Rye&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap';
 
