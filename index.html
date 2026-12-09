@@ -12,7 +12,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:#24150d}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,var(--wood2),var(--wood) 70%) fixed;color:var(--paper);font:15px/1.45 'Libre Baskerville',Georgia,serif}
-main{max-width:620px;margin:0 auto;padding:12px 10px 32px}
+main{max-width:620px;margin:0 auto;padding:12px 10px 10px}
 button{font:inherit;color:inherit;cursor:pointer;background:var(--wood2);border:1px solid var(--brass);border-radius:6px;padding:9px 12px}
 button:disabled{opacity:.4;cursor:default}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -54,15 +54,15 @@ select{font:inherit;color:var(--paper);background:var(--wood2);border:1px solid 
 <style>
 .box{display:flex;justify-content:center;gap:18px;margin:8px 0 4px}
 .slot{text-align:center;font-size:12px;color:var(--dim)}
-.card{width:68px;height:96px;border-radius:7px;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 28px Rye,Georgia,serif;margin:0 auto 4px;box-shadow:0 5px 10px #0008}
+.card{width:72px;height:100px;border-radius:7px;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 30px Rye,Georgia,serif;margin:0 auto 4px;box-shadow:0 5px 10px #0008}
 .card.red{color:var(--red)}
 .card.empty{background:repeating-linear-gradient(45deg,#6d2418 0 6px,#591b12 6px 12px);border:3px solid var(--paper)}
 .card.flip{animation:flip .45s ease-out}
 .card.shake{animation:flip .45s ease-out,shake .5s .45s}
 @keyframes flip{from{transform:rotateY(90deg) translateY(-10px)}to{transform:none}}
 @keyframes shake{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
-#say{min-height:44px;text-align:center;font-style:italic;margin:0 0 4px}
-#result{min-height:22px;text-align:center;font-weight:700;color:var(--brass)}
+#say{min-height:34px;text-align:center;font-style:italic;margin:0 0 4px}
+#result{min-height:18px;text-align:center;font-weight:700;color:var(--brass)}
 </style>
 <div class="box">
   <div class="slot"><div class="card empty" id="loser"></div>Loses</div>
@@ -75,26 +75,32 @@ select{font:inherit;color:var(--paper);background:var(--wood2);border:1px solid 
 <style>
 .felt{background:var(--felt);border:6px solid var(--wood2);outline:1px solid var(--brass);border-radius:14px;padding:8px}
 .layout{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.spot{position:relative;height:78px;display:flex;flex-direction:column;gap:2px}
+.spot{position:relative;height:68px;display:flex;flex-direction:column}
 .spot button{position:relative;padding:0;border:2px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .win{flex:1;background:var(--paper);color:var(--ink)}
 .cop,.low{background:#7a4a24;color:#f6d9b8;border-color:#e59a5c!important}
 .cop{font:700 11px/1 'Libre Baskerville',Georgia,serif}
-.cop{flex:none;height:26px}
-.cop .chip{top:3px;right:-7px;min-width:20px;height:20px;font-size:9px;line-height:16px}
+.spot .win{border-radius:7px}
+.spot.lose .win{background:#7a4a24;color:#f6d9b8;border-color:#e59a5c}
+.spot.lose .dots{color:#e59a5c}
+.sides{display:flex;gap:6px}.sides button{flex:1}
+#sideL[aria-pressed=true]{background:#7a4a24;color:#f6d9b8;box-shadow:inset 0 0 0 2px #e59a5c}
 .spot .r{font:400 21px Rye,Georgia,serif}
 .spot .s{font-size:15px;line-height:1}
 .spot.seven{grid-column:7;grid-row:1/3;height:auto}
 .chip{position:absolute;top:-6px;right:-4px;min-width:27px;height:27px;border-radius:50%;background:var(--red);color:#fff;font:700 11px/23px sans-serif;border:2px dashed #fff;z-index:1}
 .chip.ct{background:#7a4a24;border:2px solid #e59a5c}
 .dots{font:9px/1 sans-serif;letter-spacing:1px;margin-top:3px;color:var(--felt)}
-.highrow{display:flex;gap:5px;margin-top:6px}
+.highrow{display:flex;gap:5px;margin-top:6px}.highrow button{flex:1}
+.two{background:var(--paper);color:var(--ink);border:2px solid #2a6fd6}.two[aria-pressed=true]{background:#2a6fd6;color:#fff}
 .splitrow{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.splitrow:empty{display:none}
 .sp{padding:3px 9px;font-size:12px;background:var(--paper);color:var(--ink);border:2px solid var(--red)}
 .sp.c{background:#7a4a24;color:#f6d9b8;border-color:#e59a5c}
-.spot.pick{outline:3px solid #fff;outline-offset:1px;border-radius:7px}
-.case::after{content:'5%';position:absolute;left:3px;top:1px;font:700 8px/1 sans-serif;pointer-events:none}
-.win.case::after{color:#a82a1e}.cop.case::after{color:#f6d9b8}
+.spot.pick .win{box-shadow:0 0 0 3px #ffd54a,0 0 12px 3px #ffd54a;z-index:2}
+.spot.pair .win{box-shadow:inset 0 0 0 3px #2a6fd6}
+.spot.pair::before{content:'2';position:absolute;right:2px;top:2px;z-index:3;background:#2a6fd6;color:#fff;font:700 10px/14px sans-serif;width:14px;height:14px;border-radius:50%;text-align:center;pointer-events:none}
+.case::after{content:'5%';position:absolute;left:3px;top:1px;font:700 8px/1 sans-serif;pointer-events:none;color:#a82a1e}
+.spot.lose .case::after{color:#f6d9b8}
 .high{flex:1;position:relative;background:transparent;margin:0}
 .high.low{background:#7a4a24;border:1px solid #e59a5c}
 .controls{margin-top:10px}
@@ -108,7 +114,7 @@ select{font:inherit;color:var(--paper);background:var(--wood2);border:1px solid 
 <div class="felt">
   <div class="layout" id="layout"></div>
   <div class="splitrow" id="splitRow"></div>
-  <div class="highrow"><button class="high" id="high">High card</button><button class="high low" id="low">Low card</button></div>
+  <div class="highrow"><button class="high" id="high">High card</button><button class="high low" id="low">Low card</button><button id="pairBtn" class="two">2 ranks</button></div>
 </div>
 <div class="panel" id="callPanel" hidden>
   <b>Call the turn</b>
@@ -120,11 +126,12 @@ select{font:inherit;color:var(--paper);background:var(--wood2);border:1px solid 
   <button id="accuse" hidden>Call him a cheat!</button>
 </div>
 <p class="hint">Tap a rank to bet. Dots show cards still in the box (the case keeper).</p>
+<div class="row controls sides"><button id="sideW" aria-pressed="true">Bet to win</button><button id="sideL" aria-pressed="false">Bet to lose</button></div>
 <div class="row controls chips">
   <button data-amt="10">10</button><button data-amt="25">25</button><button data-amt="100">100</button><button data-amt="150">150</button>
   </div>
 <div class="row controls tools">
-  <button id="clear">Clear</button><button id="reset">Reset</button><button id="pairBtn">2 ranks</button>
+  <button id="clear">Clear</button><button id="reset">Reset</button>
 </div>
 
 <style>
@@ -149,7 +156,7 @@ dialog button{color:var(--paper)}
     <li>Suits never matter. You bet on ranks. Tap a chip to take that bet back.</li>
     <li>The first card, the <b>soda</b>, is dead. Each turn then draws a losing card and a winning card.</li>
     <li>A bet wins even money if its rank is the winner, and loses if it is the loser. Otherwise it stays.</li>
-    <li>Tap the top of a card to bet it <b>wins</b>. Tap the copper <b>Lose</b> bar under it to bet it loses. <b>Low card</b> wins when the winner is lower.</li>
+    <li>Pick <b>Bet to win</b> or <b>Bet to lose</b> under the table, then tap a card. A losing bet turns the card brown. <b>Low card</b> wins when the winner is lower.</li>
     <li><b>Split:</b> both cards match your rank. The house takes half.</li>
     <li><b>Case commission:</b> when only one card of a rank is left, the house keeps 5% of that bet's wins. A small 5% marks those ranks.</li>
     <li><b>2 ranks:</b> tap <b>2 ranks</b>, then two ranks. A win on either pays even money, a loss on either loses, one of each is a push, and a matching pair takes half.</li>
@@ -294,7 +301,7 @@ function callOptions(ranks){
 }
 
 /* ---------- state ---------- */
-let S, amount=10, busy=false, pairMode=false, pairFirst=null;
+let S, amount=10, busy=false, pairMode=false, pairFirst=null, loseSide=false;
 function newDeck(){
   const deck=shuffle(Math.random);
   Object.assign(S,{deck,pos:1,turn:1,bets:{},call:null,shown:null,accusable:null,over:false,
@@ -367,7 +374,8 @@ function tapRank(r,cop){
   if(!pairFirst){pairFirst={r,cop};S.line='Now tap the second rank.';draw();return;}
   if(pairFirst.r===r){resetPair();S.line='Two-rank bet cancelled.';draw();return;}
   const key='s'+Math.min(pairFirst.r,r)+'-'+Math.max(pairFirst.r,r),side=pairFirst.cop;
-  resetPair();place(key,side);
+  pairFirst=null;place(key,side);
+  if(S.bets[key]){S.line='Pair placed. Tap two more ranks, or 2 ranks to exit.';draw();}
 }
 function place(key,cop){
   if(S.over)return;
@@ -409,15 +417,15 @@ function draw(anim){
   $('say').textContent=S.line;$('result').textContent=S.result;
   const left=Array(14).fill(0);S.deck.slice(S.pos).forEach(c=>left[c.r]++);
   document.querySelectorAll('.spot').forEach(b=>{
-    const r=+b.dataset.r,bet=S.bets[r],w=b.querySelector('.win'),c=b.querySelector('.cop');
+    const r=+b.dataset.r,bet=S.bets[r],w=b.querySelector('.win');
     w.querySelector('.dots').textContent='●'.repeat(left[r])+'○'.repeat(4-left[r]);
-    w.setAttribute('aria-label',`${NAMES[r]} to win, ${left[r]} left${left[r]===1?', 5% commission':''}${bet&&!bet.c?`, bet ${bet.a}`:''}`);
-    c.setAttribute('aria-label',`${NAMES[r]} to lose${bet&&bet.c?`, bet ${bet.a}`:''}`);
-    chip(w,bet&&!bet.c?bet:null);chip(c,bet&&bet.c?bet:null);
-    w.classList.toggle('case',left[r]===1);c.classList.toggle('case',left[r]===1);
+    w.setAttribute('aria-label',`${NAMES[r]}, ${left[r]} left${left[r]===1?', 5% commission':''}${bet?`, bet ${bet.a} to ${bet.c?'lose':'win'}`:''}`);
+    chip(w,bet||null);
+    w.classList.toggle('case',left[r]===1);b.classList.toggle('lose',!!bet&&bet.c);
     b.classList.toggle('pick',!!pairFirst&&pairFirst.r===r);
+    b.classList.toggle('pair',Object.keys(S.bets).some(k=>k[0]==='s'&&k.slice(1).split('-').includes(String(r))));
   });
-  $('pairBtn').setAttribute('aria-pressed',pairMode);
+  $('pairBtn').setAttribute('aria-pressed',pairMode);$('sideW').setAttribute('aria-pressed',!loseSide);$('sideL').setAttribute('aria-pressed',loseSide);
   $('splitRow').replaceChildren(...Object.entries(S.bets).filter(([k])=>k[0]==='s').map(([k,b])=>{
     const[x,y]=k.slice(1).split('-'),e=document.createElement('button');
     e.className='sp'+(b.c?' c':'');e.textContent=`${NAMES[x]}+${NAMES[y]} ${b.a}${b.c?' lose':''}`;
@@ -457,16 +465,17 @@ function build(){
   [13,12,11,10,9,8,7,1,2,3,4,5,6].forEach(r=>{
     const b=document.createElement('div');
     b.className='spot'+(r===7?' seven':'');b.dataset.r=r;
-    const w=document.createElement('button'),c=document.createElement('button');
-    w.className='win';c.className='cop';w.dataset.k=c.dataset.k=r;c.textContent='Lose';
+    const w=document.createElement('button');
+    w.className='win';w.dataset.k=r;
     for(const[k,t]of[['r',NAMES[r]],['s','♠'],['dots','']]){const s=document.createElement('span');s.className=k;s.textContent=t;w.appendChild(s);}
-    w.onclick=()=>tapRank(r,false);c.onclick=()=>tapRank(r,true);
-    b.append(w,c);$('layout').appendChild(b);
+    w.onclick=()=>tapRank(r,loseSide);
+    b.append(w);$('layout').appendChild(b);
   });
   $('high').dataset.k=$('low').dataset.k='high';
   $('high').onclick=()=>place('high',false);$('low').onclick=()=>place('high',true);
   document.querySelectorAll('[data-amt]').forEach(b=>b.onclick=()=>{amount=+b.dataset.amt;draw();});
   $('clear').onclick=()=>{S.bets={};S.call=null;resetPair();save();draw();};
+  $('sideW').onclick=()=>{loseSide=false;draw();};$('sideL').onclick=()=>{loseSide=true;draw();};
   $('pairBtn').onclick=()=>{pairMode=!pairMode;pairFirst=null;S.line=pairMode?'Two ranks: tap the first rank, then the second.':'Back to one-rank bets.';draw();};
   $('deal').onclick=()=>{resetPair();deal();busy=true;setTimeout(()=>busy=false,350);};
   $('accuse').onclick=accuse;
@@ -483,7 +492,7 @@ function build(){
 /* ---------- pretend hand: never touches the real game ---------- */
 const LESSON=[
  {t:'Pull up a chair',x:"Here's a pretend hand with 100 pretend chips. Your real stack stays put. The first card, the soda, is dead.",c:[['Soda','9♣']],b:[],n:100},
- {t:'Lay your bets',x:'Tap the top of the King to bet 10 on it winning. Tap the copper Lose bar under the 4 to bet 10 on it losing.',c:[],b:['10 on K','10 on 4 to lose'],n:100},
+ {t:'Lay your bets',x:'With Bet to win selected, tap the King for 10. Switch to Bet to lose and tap the 4 for 10. That card turns brown.',c:[],b:['10 on K','10 on 4 to lose'],n:100},
  {t:'A fine turn',x:'First card loses, second wins. The 4 lost and the King won, so both bets pay 10.',c:[['Loses','4♦'],['Wins','K♠']],b:['10 on K','10 on 4 to lose'],n:120},
  {t:'A quiet turn',x:'Neither of your ranks showed. Your bets sit tight for the next turn.',c:[['Loses','7♥'],['Wins','2♣']],b:['10 on K','10 on 4 to lose'],n:120},
  {t:'Claws of the tiger',x:'The King lost this time, so that 10 is gone. Your 4-to-lose bet is still riding.',c:[['Loses','K♥'],['Wins','J♣']],b:['10 on 4 to lose'],n:110},
@@ -491,7 +500,7 @@ const LESSON=[
  {t:'Two ranks at once',x:'Tap 2 ranks, then the King, then the Queen. You win if either wins and lose if either loses. Here the King lost and the Queen won, so it is a push.',c:[['Loses','K♠'],['Wins','Q♦']],b:['10 on K+Q'],n:105},
  {t:'Call the turn',x:'Later, only a 3, a 9 and a Queen remain. You bet 10 on the exact order: 9, Queen, 3. It hits and pays 4 to 1.',c:[['Loses','9♦'],['Wins','Q♣'],['Hock','3♥']],b:['10 on 9 · Q · 3'],n:145},
  {t:'Strategy: watch the case',x:'The dots show what is left. Splits are the house edge, so early on favor ranks with two or three cards left. A rank with one card left cannot split, but the house keeps 5% of its wins. No dots means that bet can never pay.',c:[],b:['Early: 2 to 3 left','1 left: 5% on wins','J ○○○○ dead'],n:145},
- {t:'Strategy: side bets',x:'Win or lose, the odds are the same. High and Low card cost about 3% from the first deal. A two-rank bet costs about the same as a one-rank bet but resolves more often.',c:[],b:['Lose bar: same odds','High or Low: about 3%','2 ranks: about the same'],n:145},
+ {t:'Strategy: side bets',x:'Win or lose, the odds are the same. High and Low card cost about 3% from the first deal. A two-rank bet costs about the same as a one-rank bet but resolves more often.',c:[],b:['Bet to lose: same odds','High or Low: about 3%','2 ranks: about the same'],n:145},
  {t:'Strategy: the last turn',x:'Three different ranks pay 4 to 1 on a 5 to 1 shot, so skip it or bet small. With a pair left, 2 to 1 is fair. This table pays that, as Wichita Faro does.',c:[],b:['3 different: poor','Pair left: fair'],n:145},
  {t:'Strategy: the cheat',x:'Bigger stakes tempt him, so keep bets modest. Accuse when you lose and see a tell. Some tells are bluffs. Even played well, Faro will not hand you an edge.',c:[],b:['Tell + loss: accuse','No tell: sit tight'],n:145},
  {t:'Your turn, partner',x:'Pick a chip, tap a rank, then deal. Tap a chip on the table to take that bet back.',c:[],b:[],n:145}
