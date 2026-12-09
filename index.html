@@ -89,6 +89,12 @@ select{font:inherit;color:var(--paper);background:var(--wood2);border:1px solid 
 .chip.ct{background:#7a4a24;border:2px solid #e59a5c}
 .dots{font:9px/1 sans-serif;letter-spacing:1px;margin-top:3px;color:var(--felt)}
 .highrow{display:flex;gap:5px;margin-top:6px}
+.splitrow{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.splitrow:empty{display:none}
+.sp{padding:3px 9px;font-size:12px;background:var(--paper);color:var(--ink);border:2px solid var(--red)}
+.sp.c{background:#7a4a24;color:#f6d9b8;border-color:#e59a5c}
+.spot.pick{outline:3px solid #fff;outline-offset:1px;border-radius:7px}
+.case::after{content:'5%';position:absolute;left:3px;top:1px;font:700 8px/1 sans-serif;pointer-events:none}
+.win.case::after{color:#a82a1e}.cop.case::after{color:#f6d9b8}
 .high{flex:1;position:relative;background:transparent;margin:0}
 .high.low{background:#7a4a24;border:1px solid #e59a5c}
 .controls{margin-top:10px}
@@ -101,6 +107,7 @@ select{font:inherit;color:var(--paper);background:var(--wood2);border:1px solid 
 </style>
 <div class="felt">
   <div class="layout" id="layout"></div>
+  <div class="splitrow" id="splitRow"></div>
   <div class="highrow"><button class="high" id="high">High card</button><button class="high low" id="low">Low card</button></div>
 </div>
 <div class="panel" id="callPanel" hidden>
@@ -114,10 +121,10 @@ select{font:inherit;color:var(--paper);background:var(--wood2);border:1px solid 
 </div>
 <p class="hint">Tap a rank to bet. Dots show cards still in the box (the case keeper).</p>
 <div class="row controls chips">
-  <button data-amt="5">5</button><button data-amt="10">10</button><button data-amt="25">25</button><button data-amt="100">100</button>
+  <button data-amt="10">10</button><button data-amt="25">25</button><button data-amt="100">100</button><button data-amt="150">150</button>
   </div>
 <div class="row controls tools">
-  <button id="clear">Clear</button><button id="reset">Reset</button>
+  <button id="clear">Clear</button><button id="reset">Reset</button><button id="pairBtn">2 ranks</button>
 </div>
 
 <style>
@@ -144,8 +151,10 @@ dialog button{color:var(--paper)}
     <li>A bet wins even money if its rank is the winner, and loses if it is the loser. Otherwise it stays.</li>
     <li>Tap the top of a card to bet it <b>wins</b>. Tap the copper <b>Lose</b> bar under it to bet it loses. <b>Low card</b> wins when the winner is lower.</li>
     <li><b>Split:</b> both cards match your rank. The house takes half.</li>
+    <li><b>Case commission:</b> when only one card of a rank is left, the house keeps 5% of that bet's wins. A small 5% marks those ranks.</li>
+    <li><b>2 ranks:</b> tap <b>2 ranks</b>, then two ranks. A win on either pays even money, a loss on either loses, one of each is a push, and a matching pair takes half.</li>
     <li><b>High card</b> wins when the winner outranks the loser (ace low). On a pair the house takes half.</li>
-    <li><b>Call the turn:</b> with three cards left, name their order. Pays 4 to 1, or 2 to 1 if two match.</li>
+    <li><b>Call the turn:</b> with three cards left, name their order. Pays 4 to 1, or 2 to 1 if two match (the Wichita Faro rule).</li>
     <li><b>Cheating dealer:</b> he sometimes stacks a turn against your money. Watch for a tell. Accuse him before the next deal. Right: losses returned plus 50. Wrong: you pay 25.</li>
   </ul>
   <p>Pretend chips only.</p>
@@ -185,20 +194,21 @@ dialog button{color:var(--paper)}
 </style>
 <dialog id="adv" aria-labelledby="advTitle">
   <h2 id="advTitle">Advanced strategy</h2>
-  <p>Against a straight dealer, nobody wins long-term. The best play cuts the house edge to zero. Against the cheating dealer, you can come out ahead.</p>
+  <p>Against a straight dealer, nobody wins long-term. The best play only holds the house edge to about half a percent. Against the cheating dealer, you can come out ahead.</p>
   <h3>Where the house edge comes from</h3>
-  <p>Only splits. When both cards match your rank, the house takes half your bet.</p>
+  <p>Splits: when both cards match your rank, the house takes half your bet. Also a 5% commission on wins when only one card of the rank is left.</p>
   <h3>Rank bets, by cards of that rank left</h3>
-  <p><b>One card left:</b> no edge at all. It cannot split.</p>
+  <p><b>One card left:</b> about 2.5% at any point. It cannot split, but the 5% commission costs you half that on average.</p>
   <p><b>Two cards:</b> about 0.5% with a full box, 1.4% with 20 cards left, 2.9% with 10 left.</p>
   <p><b>Three cards:</b> about 1% with a full box, 2.8% with 20 left, 6% with 10 left.</p>
   <p><b>Four cards:</b> about 1.6% with a full box, 4.3% with 20 left, 10% with 10 left.</p>
   <h3>Other bets</h3>
   <p><b>High card or Low card:</b> about 3% all deck. Skip them.</p>
-  <p><b>Call the turn:</b> with three different ranks left it costs you 16.7%. With a pair left it is a fair bet.</p>
+  <p><b>Two ranks:</b> about 1.7% with a full box, close to a single rank bet, but it resolves more often.</p>
+  <p><b>Call the turn:</b> with three different ranks left it costs you 16.7%. With a pair left it is a fair bet at this table's 2 to 1.</p>
   <h3>Rules of thumb</h3>
-  <p>1. Favor ranks with one card left.</p>
-  <p>2. Early in the deck, ranks with two to four left are cheap, so that is the time to bet bigger.</p>
+  <p>1. Early in the deck, ranks with two or three left are the cheapest bets, about 0.5% to 1%. That is the time to bet bigger.</p>
+  <p>2. Those ranks get dearer as the box empties. With about a dozen cards left, a one-card rank at 2.5% becomes the cheapest bet.</p>
   <p>3. Late in the deck, tap the chip to pull bets on ranks with three or four left.</p>
   <p>4. A bet on a rank with no cards left does nothing. Pull it.</p>
   <p>5. Win or lose bets cost the same, so pick whichever side you like.</p>
@@ -207,7 +217,7 @@ dialog button{color:var(--paper)}
   <p>A rigged turn always costs you, and about 7 in 10 show a tell. He also fakes a tell on roughly 1 in 12 honest turns. A tell after a loss means roughly a 3 in 4 chance he cheated.</p>
   <p>A right accusation returns your losses plus 50. A wrong one costs 25. So accuse every time you lose with a tell. Do not accuse with no tell, which loses money over time.</p>
   <h3>The plan</h3>
-  <p>Play the cheating dealer. Keep bets small and steady on one-card ranks. Accuse on tells. The accusations are your only real source of profit.</p>
+  <p>Play the cheating dealer. Keep bets small and steady, on ranks with two or three left early and one-card ranks late. Accuse on tells. The accusations are your only real source of profit.</p>
   <form method="dialog" class="row"><button value="back" id="advBack">Back to lesson</button><button class="primary">Let's play</button></form>
 </dialog>
 
@@ -215,7 +225,7 @@ dialog button{color:var(--paper)}
 "use strict";
 const NAMES=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 const SUITS=['♠','♥','♦','♣'];
-const LIMIT=100, LAST=25, KEY='faro-v1';
+const LIMIT=300, LAST=25, KEY='faro-v1';
 
 /* ---------- engine (no DOM) ---------- */
 function shuffle(rng){
@@ -224,32 +234,48 @@ function shuffle(rng){
   return d;
 }
 // net change for one bet; keep=true if the stake stays on the layout
-function settleBet(key,bet,l,w){
-  const half=Math.ceil(bet.a/2);
+const COMM=0.05;
+const r2=n=>Math.round(n*100)/100;
+const fmt=n=>{n=r2(n);return Number.isInteger(n)?String(n):n.toFixed(2).replace(/0$/,'')};
+function counts(cards){const c=Array(14).fill(0);cards.forEach(x=>c[x.r]++);return c;}
+// left = cards of each rank still in the box before this turn
+function settleBet(key,bet,l,w,left){
+  const half=bet.a/2;
   if(key==='high'){
     if(l===w)return{net:-half,keep:false};
     const won=(w>l)!==bet.c;
+    return{net:won?bet.a:-bet.a,keep:won};
+  }
+  if(key[0]==='s'){ // two ranks: s<low>-<high>
+    const [x,y]=key.slice(1).split('-').map(Number);
+    const inS=c=>c===x||c===y;
+    if(l===w&&inS(l))return{net:-half,keep:false};
+    if(inS(l)===inS(w))return{net:0,keep:true}; // neither, or one of each
+    const won=inS(w)!==bet.c;
     return{net:won?bet.a:-bet.a,keep:won};
   }
   const r=+key;
   if(l===r&&w===r)return{net:-half,keep:false};
   if(l!==r&&w!==r)return{net:0,keep:true};
   const won=(w===r)!==bet.c;
-  return{net:won?bet.a:-bet.a,keep:won};
+  // one card left of this rank: house keeps 5% of wins
+  const pay=won&&left&&left[r]===1?r2(bet.a*(1-COMM)):bet.a;
+  return{net:won?pay:-bet.a,keep:won};
 }
-function turnNet(bets,l,w){
-  return Object.entries(bets).reduce((t,[k,b])=>t+settleBet(k,b,l,w).net,0);
+function turnNet(bets,l,w,left){
+  return Object.entries(bets).reduce((t,[k,b])=>t+settleBet(k,b,l,w,left).net,0);
 }
 // reorder undealt cards so this turn hurts the player most; composition is unchanged
 function rig(deck,pos,bets){
   const rest=deck.slice(pos);
   // the final three must stay as they are, so no rigging there
   if(rest.length<=3)return false;
-  let best=null,bestNet=turnNet(bets,rest[0].r,rest[1].r);
+  const left=counts(rest);
+  let best=null,bestNet=turnNet(bets,rest[0].r,rest[1].r,left);
   const honest=bestNet;
   for(let i=0;i<rest.length;i++)for(let j=0;j<rest.length;j++){
     if(i===j)continue;
-    const n=turnNet(bets,rest[i].r,rest[j].r);
+    const n=turnNet(bets,rest[i].r,rest[j].r,left);
     if(n<bestNet){bestNet=n;best=[i,j];}
   }
   if(!best||bestNet>=0||bestNet>=honest)return false;
@@ -268,7 +294,7 @@ function callOptions(ranks){
 }
 
 /* ---------- state ---------- */
-let S, amount=10, busy=false;
+let S, amount=10, busy=false, pairMode=false, pairFirst=null;
 function newDeck(){
   const deck=shuffle(Math.random);
   Object.assign(S,{deck,pos:1,turn:1,bets:{},call:null,shown:null,accusable:null,over:false,
@@ -279,7 +305,7 @@ function load(){
     const v=JSON.parse(localStorage.getItem(KEY));
     if(v&&Array.isArray(v.deck)&&v.deck.length===52){S=v;return;}
   }catch(e){}
-  S={chips:500,cheat:false};newDeck();
+  S={chips:1000,cheat:false};newDeck();
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 const staked=()=>Object.values(S.bets).reduce((t,b)=>t+b.a,0)+(S.call?S.call.a:0);
@@ -287,25 +313,26 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 function deal(){
   if(busy)return;
-  if(S.over){if(S.chips<=0&&!staked())S.chips=500;newDeck();draw();return;}
+  if(S.over){if(S.chips<=0&&!staked())S.chips=1000;newDeck();draw();return;}
   const final=S.turn===LAST;
   let rigged=false;
   if(!final&&S.cheat&&staked()>0&&Math.random()<Math.min(.45,.18+staked()/600))rigged=rig(S.deck,S.pos,S.bets);
   const l=S.deck[S.pos],w=S.deck[S.pos+1],h=final?S.deck[S.pos+2]:null;
   const before=JSON.parse(JSON.stringify(S.bets));
+  const left=counts(S.deck.slice(S.pos));
   let net=0;
   for(const[k,b]of Object.entries(S.bets)){
-    const o=settleBet(k,b,l.r,w.r);net+=o.net;
+    const o=settleBet(k,b,l.r,w.r,left);net+=o.net;
     if(!o.keep)delete S.bets[k];
   }
   if(final&&S.call){
     const hit=S.call.order.join()===[l.r,w.r,h.r].join();
     net+=hit?S.call.a*S.call.pays:-S.call.a;S.call=null;
   }
-  S.chips+=net;
+  net=r2(net);S.chips=r2(S.chips+net);
   S.shown={l,w,h,tell:rigged&&Math.random()<.7};
   S.accusable=S.cheat&&!final?{rigged,net,before}:null;
-  S.result=net>0?`You win ${net}`:net<0?`You lose ${-net}`:'No money moves';
+  S.result=net>0?`You win ${fmt(net)}`:net<0?`You lose ${fmt(-net)}`:'No money moves';
   if(l.r===w.r)S.result+=` · Split on ${NAMES[l.r]}s`;
   if(S.shown.tell)S.line=pick(["The dealer's thumb lingers on the box.","You hear a faint click under the table.","The dealer coughs and adjusts his cuff."]);
   else if(S.cheat&&Math.random()<.08)S.line=pick(["The dealer adjusts his cuff.","The dealer's thumb lingers on the box."]);
@@ -323,15 +350,24 @@ function accuse(){
   S.accusable=null;
   if(a.rigged){
     const back=Math.max(0,-a.net)+50;
-    S.chips+=back;S.bets=a.before;S.over=S.turn>LAST;
+    S.chips=r2(S.chips+back);S.bets=a.before;S.over=S.turn>LAST;
     for(const k of Object.keys(S.bets)){if(staked()>S.chips)delete S.bets[k];}
-    S.result=`Caught him! +${back} chips`;S.line='The saloon turns to stare. "Honest mistake, friend..."';
+    S.result=`Caught him! +${fmt(back)} chips`;S.line='The saloon turns to stare. "Honest mistake, friend..."';
   }else{
-    const fine=Math.min(25,S.chips);S.chips-=fine;
+    const fine=Math.min(25,S.chips);S.chips=r2(S.chips-fine);
     for(const k of Object.keys(S.bets)){if(staked()>S.chips)delete S.bets[k];}
-    S.result=`False accusation. -${fine} chips`;S.line='"You calling me crooked? That round is on you."';
+    S.result=`False accusation. -${fmt(fine)} chips`;S.line='"You calling me crooked? That round is on you."';
   }
   save();draw();
+}
+function resetPair(){pairMode=false;pairFirst=null;}
+function tapRank(r,cop){
+  if(!pairMode)return place(r,cop);
+  if(S.over)return;
+  if(!pairFirst){pairFirst={r,cop};S.line='Now tap the second rank.';draw();return;}
+  if(pairFirst.r===r){resetPair();S.line='Two-rank bet cancelled.';draw();return;}
+  const key='s'+Math.min(pairFirst.r,r)+'-'+Math.max(pairFirst.r,r),side=pairFirst.cop;
+  resetPair();place(key,side);
 }
 function place(key,cop){
   if(S.over)return;
@@ -363,7 +399,7 @@ function chip(el,bet){
   el.appendChild(s);
 }
 function draw(anim){
-  $('chips').textContent=S.chips;$('risk').textContent=staked();
+  $('chips').textContent=fmt(S.chips);$('risk').textContent=staked();
   $('turn').textContent=`${Math.min(S.turn,LAST)} / ${LAST}`;
   $('dealer').value=S.cheat?'crooked':'straight';
   const sh=S.shown;
@@ -375,10 +411,18 @@ function draw(anim){
   document.querySelectorAll('.spot').forEach(b=>{
     const r=+b.dataset.r,bet=S.bets[r],w=b.querySelector('.win'),c=b.querySelector('.cop');
     w.querySelector('.dots').textContent='●'.repeat(left[r])+'○'.repeat(4-left[r]);
-    w.setAttribute('aria-label',`${NAMES[r]} to win, ${left[r]} left${bet&&!bet.c?`, bet ${bet.a}`:''}`);
+    w.setAttribute('aria-label',`${NAMES[r]} to win, ${left[r]} left${left[r]===1?', 5% commission':''}${bet&&!bet.c?`, bet ${bet.a}`:''}`);
     c.setAttribute('aria-label',`${NAMES[r]} to lose${bet&&bet.c?`, bet ${bet.a}`:''}`);
     chip(w,bet&&!bet.c?bet:null);chip(c,bet&&bet.c?bet:null);
+    w.classList.toggle('case',left[r]===1);c.classList.toggle('case',left[r]===1);
+    b.classList.toggle('pick',!!pairFirst&&pairFirst.r===r);
   });
+  $('pairBtn').setAttribute('aria-pressed',pairMode);
+  $('splitRow').replaceChildren(...Object.entries(S.bets).filter(([k])=>k[0]==='s').map(([k,b])=>{
+    const[x,y]=k.slice(1).split('-'),e=document.createElement('button');
+    e.className='sp'+(b.c?' c':'');e.textContent=`${NAMES[x]}+${NAMES[y]} ${b.a}${b.c?' lose':''}`;
+    e.title='Tap to remove';e.onclick=()=>{delete S.bets[k];save();draw();};return e;
+  }));
   const hb=S.bets.high;
   chip($('high'),hb&&!hb.c?hb:null);chip($('low'),hb&&hb.c?hb:null);
   document.querySelectorAll('[data-amt]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.amt===amount));
@@ -416,14 +460,15 @@ function build(){
     const w=document.createElement('button'),c=document.createElement('button');
     w.className='win';c.className='cop';w.dataset.k=c.dataset.k=r;c.textContent='Lose';
     for(const[k,t]of[['r',NAMES[r]],['s','♠'],['dots','']]){const s=document.createElement('span');s.className=k;s.textContent=t;w.appendChild(s);}
-    w.onclick=()=>place(r,false);c.onclick=()=>place(r,true);
+    w.onclick=()=>tapRank(r,false);c.onclick=()=>tapRank(r,true);
     b.append(w,c);$('layout').appendChild(b);
   });
   $('high').dataset.k=$('low').dataset.k='high';
   $('high').onclick=()=>place('high',false);$('low').onclick=()=>place('high',true);
   document.querySelectorAll('[data-amt]').forEach(b=>b.onclick=()=>{amount=+b.dataset.amt;draw();});
-  $('clear').onclick=()=>{S.bets={};S.call=null;save();draw();};
-  $('deal').onclick=()=>{deal();busy=true;setTimeout(()=>busy=false,350);};
+  $('clear').onclick=()=>{S.bets={};S.call=null;resetPair();save();draw();};
+  $('pairBtn').onclick=()=>{pairMode=!pairMode;pairFirst=null;S.line=pairMode?'Two ranks: tap the first rank, then the second.':'Back to one-rank bets.';draw();};
+  $('deal').onclick=()=>{resetPair();deal();busy=true;setTimeout(()=>busy=false,350);};
   $('accuse').onclick=accuse;
   $('dealer').onchange=()=>{S.cheat=$('dealer').value==='crooked';if(!S.cheat)S.accusable=null;save();draw();};
   // two taps, so a stray thumb can't wipe the stack
@@ -431,7 +476,7 @@ function build(){
   const disarm=()=>{clearTimeout(armed);armed=null;$('reset').textContent='Reset';};
   $('reset').onclick=()=>{
     if(!armed){$('reset').textContent='Sure?';armed=setTimeout(disarm,3000);return;}
-    disarm();S.chips=500;newDeck();amount=10;save();draw();
+    disarm();resetPair();S.chips=1000;newDeck();amount=10;save();draw();
   };
   $('rulesBtn').onclick=()=>$('rules').showModal();
 }
@@ -443,10 +488,11 @@ const LESSON=[
  {t:'A quiet turn',x:'Neither of your ranks showed. Your bets sit tight for the next turn.',c:[['Loses','7♥'],['Wins','2♣']],b:['10 on K','10 on 4 to lose'],n:120},
  {t:'Claws of the tiger',x:'The King lost this time, so that 10 is gone. Your 4-to-lose bet is still riding.',c:[['Loses','K♥'],['Wins','J♣']],b:['10 on 4 to lose'],n:110},
  {t:'A split',x:'You added 10 on the 8, and two 8s came out together. The house takes half.',c:[['Loses','8♠'],['Wins','8♦']],b:['10 on 4 to lose'],n:105},
+ {t:'Two ranks at once',x:'Tap 2 ranks, then the King, then the Queen. You win if either wins and lose if either loses. Here the King lost and the Queen won, so it is a push.',c:[['Loses','K♠'],['Wins','Q♦']],b:['10 on K+Q'],n:105},
  {t:'Call the turn',x:'Later, only a 3, a 9 and a Queen remain. You bet 10 on the exact order: 9, Queen, 3. It hits and pays 4 to 1.',c:[['Loses','9♦'],['Wins','Q♣'],['Hock','3♥']],b:['10 on 9 · Q · 3'],n:145},
- {t:'Strategy: watch the case',x:'The dots show what is left. A split is the house edge on a rank bet, so favor ranks with one card left. One card cannot split. No dots means that bet can never pay.',c:[],b:['8 ●○○○ best','5 ●●●● worst','J ○○○○ dead'],n:145},
- {t:'Strategy: side bets',x:'Copper or not, the odds are the same. High card gives the house a little on every pair. Early on, when no rank is down to one card, bet small or wait.',c:[],b:['Copper: no edge either way','High card: pairs cost you'],n:145},
- {t:'Strategy: the last turn',x:'Three different ranks pay 4 to 1 on a 5 to 1 shot, so skip it or bet small. With a pair left, 2 to 1 is a fair bet.',c:[],b:['3 different: poor','Pair left: fair'],n:145},
+ {t:'Strategy: watch the case',x:'The dots show what is left. Splits are the house edge, so early on favor ranks with two or three cards left. A rank with one card left cannot split, but the house keeps 5% of its wins. No dots means that bet can never pay.',c:[],b:['Early: 2 to 3 left','1 left: 5% on wins','J ○○○○ dead'],n:145},
+ {t:'Strategy: side bets',x:'Win or lose, the odds are the same. High and Low card cost about 3% from the first deal. A two-rank bet costs about the same as a one-rank bet but resolves more often.',c:[],b:['Lose bar: same odds','High or Low: about 3%','2 ranks: about the same'],n:145},
+ {t:'Strategy: the last turn',x:'Three different ranks pay 4 to 1 on a 5 to 1 shot, so skip it or bet small. With a pair left, 2 to 1 is fair. This table pays that, as Wichita Faro does.',c:[],b:['3 different: poor','Pair left: fair'],n:145},
  {t:'Strategy: the cheat',x:'Bigger stakes tempt him, so keep bets modest. Accuse when you lose and see a tell. Some tells are bluffs. Even played well, Faro will not hand you an edge.',c:[],b:['Tell + loss: accuse','No tell: sit tight'],n:145},
  {t:'Your turn, partner',x:'Pick a chip, tap a rank, then deal. Tap a chip on the table to take that bet back.',c:[],b:[],n:145}
 ];
