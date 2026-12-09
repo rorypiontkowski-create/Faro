@@ -36,9 +36,15 @@ h1{font:400 26px/1.15 Rye,Georgia,serif;color:var(--brass);margin:0;text-align:c
 select{font:inherit;color:var(--paper);background:var(--wood2);border:1px solid var(--brass);border-radius:6px;padding:9px 10px;min-width:0}
 .stat b{display:block;font-size:19px;color:var(--brass)}
 .stat{font-size:12px;color:var(--dim)}
+main{position:relative}
+.gear{position:absolute;top:0;right:0;width:40px;height:40px;padding:0;font-size:22px;line-height:1;background:transparent;border:0;color:var(--brass)}
+.opt{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid #0002;font-size:16px}
+.opt input[type=checkbox]{width:22px;height:22px}.opt.vol{flex-direction:column;align-items:stretch;gap:6px}
+.note{font-size:12px;margin:10px 0 0;opacity:.8}
 #statsTable{width:100%;border-collapse:collapse}#statsTable td{padding:5px 2px;border-bottom:1px solid #0002}#statsTable td:last-child{text-align:right;font-weight:700}
 #stats .row button{flex:1;white-space:nowrap}
 </style>
+<button id="setBtn" aria-label="Settings" class="gear">⚙</button>
 <h1>Faro at the Silver Spur</h1>
 <div class="row bar">
   <div class="stat">Your chips<b id="chips"></b></div>
@@ -154,10 +160,18 @@ dialog h2{font:400 20px Rye,Georgia,serif;margin:0 0 8px}
 dialog li{margin-bottom:6px}
 dialog button{color:var(--paper)}
 </style>
+<dialog id="settings" aria-labelledby="setTitle">
+  <h2 id="setTitle">Settings</h2>
+  <label class="opt"><input type="checkbox" id="optSfx"> Sound effects</label>
+  <label class="opt"><input type="checkbox" id="optMusic"> Saloon piano music</label>
+  <label class="opt vol">Music volume <input type="range" id="optVol" min="0" max="1" step="0.05"></label>
+  <p class="note">The piano tune is an original ragtime-style loop made in your browser, so it works offline and needs no downloads.</p>
+  <form method="dialog" style="margin-top:12px"><button class="primary">Back to the table</button></form>
+</dialog>
 <dialog id="stats" aria-labelledby="statsTitle">
   <h2 id="statsTitle">Your record</h2>
   <table id="statsTable"></table>
-  <div class="row" style="margin-top:12px"><button id="soundBtn" aria-pressed="true">Sound: on</button><button id="statsReset">Clear stats</button></div>
+  <div class="row" style="margin-top:12px"><button id="statsReset">Clear stats</button></div>
   <form method="dialog" style="margin-top:12px"><button class="primary">Back to the table</button></form>
 </dialog>
 <dialog id="rules">
@@ -314,7 +328,7 @@ function callOptions(ranks){
 
 /* ---------- stats and sound ---------- */
 const SKEY='faro-stats-v1';
-const ST0={decks:0,turns:0,peak:1000,bigWin:0,bigLoss:0,caught:0,falseAcc:0,busts:0,sound:true};
+const ST0={decks:0,turns:0,peak:1000,bigWin:0,bigLoss:0,caught:0,falseAcc:0,busts:0,sound:true,music:false,vol:.5};
 let ST;
 function loadStats(){try{ST={...ST0,...JSON.parse(localStorage.getItem(SKEY))};}catch(e){ST={...ST0};}}
 function saveStats(){try{localStorage.setItem(SKEY,JSON.stringify(ST));}catch(e){}}
@@ -344,6 +358,55 @@ function sfx(n){
     })[n]();
   }catch(e){}
 }
+/* ---------- saloon piano (original ragtime-style loop, synthesized) ---------- */
+const MU={on:false,timer:null,next:0,step:0,mg:null,idx:3};
+const mf=m=>440*Math.pow(2,(m-69)/12);
+const CH={
+  C:{b:[48,43],c:[60,64,67],m:[72,76,79,81,84,74]},
+  F:{b:[41,48],c:[60,65,69],m:[72,77,81,79,76,74]},
+  G7:{b:[43,50],c:[59,62,65],m:[71,74,77,79,72,76]},
+  A7:{b:[45,52],c:[61,64,67],m:[73,76,79,81,78,74]},
+  D7:{b:[50,45],c:[60,66,69],m:[74,78,81,72,76,79]}
+};
+const PROG=['C','C','G7','C','F','C','G7','C','F','F','C','C','D7','G7','C','C'];
+const RHY=[[0,3,6,8,11,14],[0,2,3,6,8,10,11,14],[0,3,6,8,10,12,14],[0,3,4,6,8,11,14]];
+function ptone(f,t,d,g){
+  const o=AC.createOscillator(),o2=AC.createOscillator(),v=AC.createGain();
+  o.type='triangle';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2.005;
+  const v2=AC.createGain();v2.gain.value=.3;
+  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.006);v.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(v);o2.connect(v2);v2.connect(v);v.connect(MU.mg);
+  o.start(t);o2.start(t);o.stop(t+d+.02);o2.stop(t+d+.02);
+}
+function musicStep(t){
+  const bar=Math.floor(MU.step/16)%PROG.length,s=MU.step%16,ch=CH[PROG[bar]];
+  if(s%4===0){ptone(mf(ch.b[(s/4)%2===0?0:1]),t,.55,.16);}
+  if(s%4===2){ch.c.forEach(m=>ptone(mf(m),t,.22,.06));}
+  const rh=RHY[Math.floor(bar/2)%RHY.length];
+  if(rh.includes(s)){
+    MU.idx=Math.max(0,Math.min(ch.m.length-1,MU.idx+[-2,-1,-1,0,1,1,2][Math.floor(Math.random()*7)]));
+    ptone(mf(ch.m[MU.idx]),t,.4,.11);
+  }
+  MU.step++;
+}
+function schedMusic(){
+  const sp=60/92/4;
+  while(MU.next<AC.currentTime+.4){musicStep(MU.next);MU.next+=sp;}
+}
+function setMusicVol(){if(MU.mg)MU.mg.gain.value=ST.vol*.8;}
+function startMusic(){
+  try{
+    if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    if(!MU.mg){MU.mg=AC.createGain();MU.mg.connect(AC.destination);}
+    setMusicVol();
+    MU.next=AC.currentTime+.1;MU.on=true;
+    MU.timer=setInterval(schedMusic,100);
+  }catch(e){MU.on=false;}
+}
+function stopMusic(){clearInterval(MU.timer);MU.timer=null;MU.on=false;}
+function syncMusic(){if(ST.music){if(!MU.on)startMusic();}else stopMusic();}
+
 function tally(net,{busted=false,finished=false}={}){
   ST.turns++;
   if(net>ST.bigWin)ST.bigWin=net;
@@ -357,7 +420,6 @@ function drawStats(){
   const rows=[['Decks finished',ST.decks],['Turns dealt',ST.turns],['Peak chips',fmt(ST.peak)],['Biggest win',fmt(ST.bigWin)],['Biggest loss',fmt(ST.bigLoss)],['Cheats caught',ST.caught],['False accusations',ST.falseAcc],['Times cleaned out',ST.busts]];
   $('statsTable').replaceChildren(...rows.map(([a,b])=>{const tr=document.createElement('tr');
     for(const t of[a,b]){const td=document.createElement('td');td.textContent=t;tr.appendChild(td);}return tr;}));
-  const sb=$('soundBtn');sb.textContent='Sound: '+(ST.sound?'on':'off');sb.setAttribute('aria-pressed',ST.sound);
 }
 
 /* ---------- state ---------- */
@@ -383,7 +445,7 @@ function deal(){
   if(S.over){if(S.chips<=0&&!staked())S.chips=1000;newDeck();draw();return;}
   const final=S.turn===LAST;
   let rigged=false;
-  if(!final&&S.cheat&&staked()>0&&Math.random()<Math.min(.45,.18+staked()/600))rigged=rig(S.deck,S.pos,S.bets);
+  if(!final&&S.cheat&&staked()>0&&Math.random()<Math.min(.30,.08+staked()/1500))rigged=rig(S.deck,S.pos,S.bets);
   const l=S.deck[S.pos],w=S.deck[S.pos+1],h=final?S.deck[S.pos+2]:null;
   const before=JSON.parse(JSON.stringify(S.bets));
   const left=counts(S.deck.slice(S.pos));
@@ -555,7 +617,12 @@ function build(){
   };
   $('rulesBtn').onclick=()=>$('rules').showModal();
   $('statsBtn').onclick=()=>{drawStats();$('stats').showModal();};
-  $('soundBtn').onclick=()=>{ST.sound=!ST.sound;saveStats();drawStats();sfx('chip');};
+  $('setBtn').onclick=()=>{$('optSfx').checked=ST.sound;$('optMusic').checked=ST.music;$('optVol').value=ST.vol;$('settings').showModal();};
+  $('optSfx').onchange=e=>{ST.sound=e.target.checked;saveStats();sfx('chip');};
+  $('optMusic').onchange=e=>{ST.music=e.target.checked;saveStats();syncMusic();};
+  $('optVol').oninput=e=>{ST.vol=+e.target.value;saveStats();setMusicVol();};
+  document.addEventListener('pointerdown',()=>{if(ST.music&&!MU.on)syncMusic();},{once:false});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMusic();else if(ST.music)syncMusic();});
   let sArmed=false;
   $('statsReset').onclick=()=>{
     if(!sArmed){sArmed=true;$('statsReset').textContent='Tap again to clear';setTimeout(()=>{sArmed=false;$('statsReset').textContent='Clear stats';},3000);return;}
