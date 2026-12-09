@@ -11,6 +11,8 @@
 :root{--wood:#24150d;--wood2:#3a2315;--felt:#1d4a34;--brass:#d6a84b;--paper:#f1e3c2;--ink:#231a12;--red:#a82a1e;--dim:#bda982}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:#24150d}
+body.outlaw{--felt:#5a1620;--wood:#140a07;--wood2:#2a1710}
+body.outlaw::after{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 35%,transparent 38%,#000b 100%);z-index:50}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,var(--wood2),var(--wood) 70%) fixed;color:var(--paper);font:15px/1.45 'Libre Baskerville',Georgia,serif}
 main{max-width:620px;margin:0 auto;padding:6px 10px 10px}
 button{font:inherit;color:inherit;cursor:pointer;background:var(--wood2);border:1px solid var(--brass);border-radius:6px;padding:9px 12px}
@@ -69,9 +71,9 @@ main{position:relative}
 </div>
 <div class="row dealer">
   <button id="learnBtn">Greenhorn?</button>
-  <select id="dealer" aria-label="Dealer">
-    <option value="straight">Straight dealer</option>
-    <option value="crooked">Cheating dealer</option>
+  <select id="dealer" aria-label="Table">
+    <option value="straight">Tenderfoot: straight dealer</option>
+    <option value="crooked">Outlaw: all features</option>
   </select>
 </div>
 
@@ -179,6 +181,7 @@ dialog button{color:var(--paper)}
   <label class="opt"><input type="checkbox" id="optSfx"> Sound effects</label>
   <label class="opt"><input type="checkbox" id="optMusic"> Saloon piano music</label>
   <label class="opt vol">Music volume <input type="range" id="optVol" min="0" max="1" step="0.05"></label>
+  <p id="fbRow"><a id="fbLink" class="link" target="_blank" rel="noopener">Send feedback</a></p>
   <p class="note">The piano tune is an original ragtime-style loop made in your browser, so it works offline and needs no downloads.</p>
   <form method="dialog" style="margin-top:12px"><button class="primary">Back to the table</button></form>
 </dialog>
@@ -240,6 +243,7 @@ dialog button{color:var(--paper)}
 </style>
 <dialog id="adv" aria-labelledby="advTitle">
   <h2 id="advTitle">Advanced strategy</h2>
+  <p>Two tables. Tenderfoot is the plain game: an honest dealer and one-rank bets. Outlaw adds a cheating dealer you can accuse, plus two-rank bets.</p>
   <p>Against a straight dealer, nobody wins long-term. The best play only holds the house edge to about half a percent. Against the cheating dealer, you can come out ahead.</p>
   <h3>Where the house edge comes from</h3>
   <p>Splits: when both cards match your rank, the house takes half your bet. Also a 5% commission on wins when only one card of the rank is left.</p>
@@ -271,6 +275,7 @@ dialog button{color:var(--paper)}
 "use strict";
 const NAMES=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 const SUITS=['♠','♥','♦','♣'];
+const FEEDBACK_URL='https://tally.so/r/GezPQp';
 const LIMIT=300, LAST=25, KEY='faro-v1';
 
 /* ---------- engine (no DOM) ---------- */
@@ -382,7 +387,13 @@ const CH={
   A7:{b:[45,52],c:[61,64,67],m:[73,76,79,81,78,74]},
   D7:{b:[50,45],c:[60,66,69],m:[74,78,81,72,76,79]}
 };
-const PROG=['C','C','G7','C','F','C','G7','C','F','F','C','C','D7','G7','C','C'];
+CH.Am={b:[45,40],c:[57,60,64],m:[76,72,69,76,81,79]};
+CH.Dm={b:[50,45],c:[57,62,65],m:[74,77,81,77,74,69]};
+CH.E7={b:[40,47],c:[56,59,62],m:[76,80,83,80,76,74]};
+CH.Fm={b:[41,48],c:[57,60,65],m:[72,77,81,77,72,69]};
+const PROGM=['Am','Am','E7','Am','Dm','Am','E7','Am','Dm','Dm','Am','Am','Fm','E7','Am','Am'];
+const PROG0=['C','C','G7','C','F','C','G7','C','F','F','C','C','D7','G7','C','C'];
+const progNow=()=>S&&S.cheat?PROGM:PROG0;
 const RHY=[[0,3,6,8,11,14],[0,2,3,6,8,10,11,14],[0,3,6,8,10,12,14],[0,3,4,6,8,11,14]];
 let NOISE=null;
 const PAMP=[1,.55,.32,.2,.12,.07];
@@ -417,7 +428,7 @@ function ptone(f,t,d,g,lite){
   ns.connect(bp);bp.connect(nv);nv.connect(MU.mg);ns.start(t);
 }
 function musicStep(t){
-  const bar=Math.floor(MU.step/16)%PROG.length,s=MU.step%16,ch=CH[PROG[bar]];
+  const PR=progNow(),bar=Math.floor(MU.step/16)%PR.length,s=MU.step%16,ch=CH[PR[bar]];
   if(s%4===0){ptone(mf(ch.b[(s/4)%2===0?0:1]),t,1.1,.2,true);}
   if(s%4===2){ch.c.forEach(m=>ptone(mf(m),t,.5,.07,true));}
   const rh=RHY[Math.floor(bar/2)%RHY.length];
@@ -428,7 +439,7 @@ function musicStep(t){
   MU.step++;
 }
 function schedMusic(){
-  const sp=60/92/4;
+  const sp=60/(S&&S.cheat?74:92)/4;
   while(MU.next<AC.currentTime+.4){musicStep(MU.next);MU.next+=sp;}
 }
 function setMusicVol(){if(MU.mg)MU.mg.gain.value=ST.vol*1.6;}
@@ -584,7 +595,7 @@ function chip(el,bet){
 function draw(anim){
   $('chips').textContent=fmt(S.chips);$('risk').textContent=staked();
   $('turn').textContent=`${Math.min(S.turn,LAST)} / ${LAST}`;
-  $('dealer').value=S.cheat?'crooked':'straight';
+  $('dealer').value=S.cheat?'crooked':'straight';document.body.classList.toggle('outlaw',!!S.cheat);
   const sh=S.shown;
   face($('loser'),sh?.l,anim&&'flip');
   face($('winner'),sh?.w,anim&&(sh.tell?'shake':'flip'));
@@ -600,7 +611,7 @@ function draw(anim){
     b.classList.toggle('pick',!!pairFirst&&pairFirst.r===r);
     b.classList.toggle('pair',Object.keys(S.bets).some(k=>k[0]==='s'&&k.slice(1).split('-').includes(String(r))));
   });
-  $('pairBtn').setAttribute('aria-pressed',pairMode);$('sideW').setAttribute('aria-pressed',!loseSide);$('sideL').setAttribute('aria-pressed',loseSide);
+  $('pairBtn').hidden=!S.cheat;$('pairBtn').setAttribute('aria-pressed',pairMode);$('sideW').setAttribute('aria-pressed',!loseSide);$('sideL').setAttribute('aria-pressed',loseSide);
   $('splitRow').replaceChildren(...Object.entries(S.bets).filter(([k])=>k[0]==='s').map(([k,b])=>{
     const[x,y]=k.slice(1).split('-'),e=document.createElement('button');
     e.className='sp'+(b.c?' c':'');e.textContent=`${NAMES[x]}+${NAMES[y]} ${b.a}${b.c?' lose':''}`;
@@ -654,7 +665,7 @@ function build(){
   $('pairBtn').onclick=()=>{pairMode=!pairMode;pairFirst=null;S.line=pairMode?'Two ranks: tap the first rank, then the second.':'Back to one-rank bets.';draw();};
   $('deal').onclick=()=>{resetPair();deal();busy=true;setTimeout(()=>busy=false,350);};
   $('accuse').onclick=accuse;
-  $('dealer').onchange=()=>{S.cheat=$('dealer').value==='crooked';if(!S.cheat)S.accusable=null;save();draw();};
+  $('dealer').onchange=()=>{S.cheat=$('dealer').value==='crooked';if(!S.cheat){S.accusable=null;resetPair();}save();draw();};
   // two taps, so a stray thumb can't wipe the stack
   let armed=null;
   const disarm=()=>{clearTimeout(armed);armed=null;$('reset').textContent='Reset';};
@@ -713,6 +724,7 @@ $('rulesBack').onclick=e=>{e.preventDefault();$('rules').close();$('learn').show
 $('advLink').onclick=()=>{$('learn').close();$('adv').showModal();$('adv').scrollTop=0;};
 $('advBack').onclick=e=>{e.preventDefault();$('adv').close();$('learn').showModal();};
 $('lessonQuit').onclick=()=>$('learn').close();
+if(FEEDBACK_URL){$('fbLink').href=FEEDBACK_URL;}else{$('fbRow').hidden=true;}
 loadStats();load();build();draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
