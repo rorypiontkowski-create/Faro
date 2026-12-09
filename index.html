@@ -50,7 +50,7 @@ main{position:relative}
   <div class="stat">Your chips<b id="chips"></b></div>
   <div class="stat">At risk<b id="risk"></b></div>
   <div class="stat">Turn<b id="turn"></b></div>
-  <button id="rulesBtn">How to play</button>
+  <button id="statsBtn">Stats</button>
 </div>
 <div class="row dealer">
   <button id="learnBtn">Greenhorn?</button>
@@ -58,7 +58,6 @@ main{position:relative}
     <option value="straight">Straight dealer</option>
     <option value="crooked">Cheating dealer</option>
   </select>
-  <button id="statsBtn">Stats</button>
 </div>
 
 <style>
@@ -190,7 +189,7 @@ dialog button{color:var(--paper)}
     <li><b>Cheating dealer:</b> he sometimes stacks a turn against your money. Watch for a tell. Accuse him before the next deal. Right: losses returned plus 50. Wrong: you pay 25.</li>
   </ul>
   <p>Pretend chips only.</p>
-  <form method="dialog"><button>Back to the table</button></form>
+  <form method="dialog" class="row"><button value="back" id="rulesBack">Back to lesson</button><button class="primary">Back to the table</button></form>
 </dialog>
 
 <style>
@@ -210,7 +209,7 @@ dialog button{color:var(--paper)}
     <div id="demoChips"></div>
   </div>
   <p id="lessonText" aria-live="polite"></p>
-  <p><button id="advLink" class="link" hidden>Advanced strategy →</button></p>
+  <p><button id="rulesLink" class="link" hidden>Full rules →</button> <button id="advLink" class="link" hidden>Advanced strategy →</button></p>
   <div class="row">
     <button id="lessonBack">Back</button>
     <button id="lessonNext" class="primary">Next</button>
@@ -370,22 +369,41 @@ const CH={
 };
 const PROG=['C','C','G7','C','F','C','G7','C','F','F','C','C','D7','G7','C','C'];
 const RHY=[[0,3,6,8,11,14],[0,2,3,6,8,10,11,14],[0,3,6,8,10,12,14],[0,3,4,6,8,11,14]];
-function ptone(f,t,d,g){
-  const o=AC.createOscillator(),o2=AC.createOscillator(),v=AC.createGain();
-  o.type='triangle';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2.005;
-  const v2=AC.createGain();v2.gain.value=.3;
-  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.006);v.gain.exponentialRampToValueAtTime(.0001,t+d);
-  o.connect(v);o2.connect(v2);v2.connect(v);v.connect(MU.mg);
-  o.start(t);o2.start(t);o.stop(t+d+.02);o2.stop(t+d+.02);
+let NOISE=null;
+const PAMP=[1,.55,.32,.2,.12,.07];
+function ptone(f,t,d,g,lite){
+  g*=.85+Math.random()*.3;
+  const strings=lite||f<130?[0]:[-2.5,2.5];
+  PAMP.forEach((amp,i)=>{
+    if(lite&&i>3)return;
+    const k=i+1,fk=f*k*Math.sqrt(1+.0004*k*k);
+    if(fk>7000)return;
+    const dec=d/(1+.9*i);
+    strings.forEach(c=>{
+      const o=AC.createOscillator(),v=AC.createGain();
+      o.type='sine';o.frequency.value=fk;o.detune.value=c;
+      const peak=g*amp/strings.length;
+      v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(peak,t+.004);
+      v.gain.exponentialRampToValueAtTime(peak*.35,t+.06);
+      v.gain.exponentialRampToValueAtTime(.0001,t+dec+.1);
+      o.connect(v);v.connect(MU.mg);o.start(t);o.stop(t+dec+.15);
+    });
+  });
+  // hammer thump
+  if(!NOISE){const n=AC.sampleRate*.04|0,bf=AC.createBuffer(1,n,AC.sampleRate),da=bf.getChannelData(0);for(let i=0;i<n;i++)da[i]=(Math.random()*2-1)*(1-i/n);NOISE=bf;}
+  const ns=AC.createBufferSource(),bp=AC.createBiquadFilter(),nv=AC.createGain();
+  ns.buffer=NOISE;bp.type='bandpass';bp.frequency.value=Math.min(4000,f*5);bp.Q.value=.8;
+  nv.gain.setValueAtTime(g*.5,t);nv.gain.exponentialRampToValueAtTime(.0001,t+.035);
+  ns.connect(bp);bp.connect(nv);nv.connect(MU.mg);ns.start(t);
 }
 function musicStep(t){
   const bar=Math.floor(MU.step/16)%PROG.length,s=MU.step%16,ch=CH[PROG[bar]];
-  if(s%4===0){ptone(mf(ch.b[(s/4)%2===0?0:1]),t,.55,.16);}
-  if(s%4===2){ch.c.forEach(m=>ptone(mf(m),t,.22,.06));}
+  if(s%4===0){ptone(mf(ch.b[(s/4)%2===0?0:1]),t,1.1,.2,true);}
+  if(s%4===2){ch.c.forEach(m=>ptone(mf(m),t,.5,.07,true));}
   const rh=RHY[Math.floor(bar/2)%RHY.length];
   if(rh.includes(s)){
     MU.idx=Math.max(0,Math.min(ch.m.length-1,MU.idx+[-2,-1,-1,0,1,1,2][Math.floor(Math.random()*7)]));
-    ptone(mf(ch.m[MU.idx]),t,.4,.11);
+    ptone(mf(ch.m[MU.idx]),t,.9,.13);
   }
   MU.step++;
 }
@@ -398,7 +416,7 @@ function startMusic(){
   try{
     if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();
     if(AC.state==='suspended')AC.resume();
-    if(!MU.mg){MU.mg=AC.createGain();MU.mg.connect(AC.destination);}
+    if(!MU.mg){MU.mg=AC.createGain();const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;MU.mg.connect(lp);lp.connect(AC.destination);}
     setMusicVol();
     MU.next=AC.currentTime+.1;MU.on=true;
     MU.timer=setInterval(schedMusic,100);
@@ -615,7 +633,6 @@ function build(){
     if(!armed){$('reset').textContent='Sure?';armed=setTimeout(disarm,3000);return;}
     disarm();resetPair();S.chips=1000;newDeck();amount=10;save();draw();
   };
-  $('rulesBtn').onclick=()=>$('rules').showModal();
   $('statsBtn').onclick=()=>{drawStats();$('stats').showModal();};
   $('setBtn').onclick=()=>{$('optSfx').checked=ST.sound;$('optMusic').checked=ST.music;$('optVol').value=ST.vol;$('settings').showModal();};
   $('optSfx').onchange=e=>{ST.sound=e.target.checked;saveStats();sfx('chip');};
@@ -656,12 +673,14 @@ function lesson(){
   }));
   $('demoBets').replaceChildren(...L.b.map(t=>node('span','bet',t)));
   $('demoChips').textContent=`Pretend chips: ${L.n}`;
-  $('lessonBack').disabled=step===0;$('advLink').hidden=step!==LESSON.length-1;
+  $('lessonBack').disabled=step===0;$('advLink').hidden=step!==LESSON.length-1;$('rulesLink').hidden=!(step===0||step===LESSON.length-1);
   $('lessonNext').textContent=step===LESSON.length-1?"Let's play":'Next';
 }
 $('learnBtn').onclick=()=>{step=0;lesson();$('learn').showModal();};
 $('lessonBack').onclick=()=>{step--;lesson();};
 $('lessonNext').onclick=()=>{if(step===LESSON.length-1)$('learn').close();else{step++;lesson();}};
+$('rulesLink').onclick=()=>{$('learn').close();$('rules').showModal();$('rules').scrollTop=0;};
+$('rulesBack').onclick=e=>{e.preventDefault();$('rules').close();$('learn').showModal();};
 $('advLink').onclick=()=>{$('learn').close();$('adv').showModal();$('adv').scrollTop=0;};
 $('advBack').onclick=e=>{e.preventDefault();$('adv').close();$('learn').showModal();};
 $('lessonQuit').onclick=()=>$('learn').close();
