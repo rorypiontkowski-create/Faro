@@ -117,7 +117,7 @@ dialog button{color:var(--paper)}
 <dialog id="rules">
   <h2>How Faro works</h2>
   <ul>
-    <li>Suits never matter. You bet on ranks.</li>
+    <li>Suits never matter. You bet on ranks. Tap a chip to take that bet back.</li>
     <li>The first card, the <b>soda</b>, is dead. Each turn then draws a losing card and a winning card.</li>
     <li>A bet wins even money if its rank is the winner, and loses if it is the loser. Otherwise it stays.</li>
     <li><b>Copper</b> a bet to reverse it: you want that rank to lose.</li>
@@ -277,7 +277,10 @@ function chip(el,bet){
   el.querySelector('.chip')?.remove();
   if(!bet)return;
   const s=document.createElement('span');s.className='chip'+(bet.c?' cop':'');s.textContent=bet.a;
-  s.title=bet.c?'Coppered':'';el.appendChild(s);
+  s.title='Tap to remove';
+  // tapping the chip itself takes the bet back
+  s.onclick=e=>{e.stopPropagation();delete S.bets[el.dataset.r||'high'];save();draw();};
+  el.appendChild(s);
 }
 function draw(anim){
   $('chips').textContent=S.chips;$('risk').textContent=staked();
