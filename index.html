@@ -12,13 +12,14 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:#24150d}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,var(--wood2),var(--wood) 70%) fixed;color:var(--paper);font:15px/1.45 'Libre Baskerville',Georgia,serif}
-main{max-width:620px;margin:0 auto;padding:12px 10px 10px}
+main{max-width:620px;margin:0 auto;padding:6px 10px 10px}
 button{font:inherit;color:inherit;cursor:pointer;background:var(--wood2);border:1px solid var(--brass);border-radius:6px;padding:9px 12px}
 button:disabled{opacity:.4;cursor:default}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 main .controls button{padding-top:7px;padding-bottom:7px}
 button[aria-pressed=true],.primary{background:var(--brass);color:var(--ink);font-weight:700}
-h1{font:400 26px/1.15 Rye,Georgia,serif;color:var(--brass);margin:0;text-align:center}
+h1{margin:0;text-align:center;line-height:0}
+.logo{width:252px;max-width:74vw;height:auto}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -45,7 +46,18 @@ main{position:relative}
 #stats .row button{flex:1;white-space:nowrap}
 </style>
 <button id="setBtn" aria-label="Settings" class="gear">⚙</button>
-<h1>Faro at the Silver Spur</h1>
+<h1 aria-label="Faro at the Silver Spur"><svg viewBox="0 0 340 92" class="logo" role="img" aria-label="Faro at the Silver Spur">
+<rect x="6" y="1" width="328" height="5" rx="2" fill="#2a2a2e"/><rect x="6" y="2" width="328" height="1.2" fill="#5a5a62"/>
+<g transform="rotate(.9 170 3)">
+<ellipse cx="78" cy="9.2" rx="2.4" ry="3.2" fill="none" stroke="#a5abb2" stroke-width="1.4"/><ellipse cx="78" cy="14.8" rx="1" ry="3.2" fill="none" stroke="#a5abb2" stroke-width="1.4"/><ellipse cx="78" cy="20.4" rx="2.4" ry="3.2" fill="none" stroke="#a5abb2" stroke-width="1.4"/><ellipse cx="78" cy="26.0" rx="1" ry="3.2" fill="none" stroke="#a5abb2" stroke-width="1.4"/><ellipse cx="262" cy="9.2" rx="2.4" ry="3.2" fill="none" stroke="#a5abb2" stroke-width="1.4"/><ellipse cx="262" cy="14.8" rx="1" ry="3.2" fill="none" stroke="#a5abb2" stroke-width="1.4"/><ellipse cx="262" cy="20.4" rx="2.4" ry="3.2" fill="none" stroke="#a5abb2" stroke-width="1.4"/><ellipse cx="262" cy="26.0" rx="1" ry="3.2" fill="none" stroke="#a5abb2" stroke-width="1.4"/>
+<ellipse cx="170" cy="40" rx="150" ry="21" fill="#4a2f1a" stroke="#d9a94a" stroke-width="3"/>
+<ellipse cx="170" cy="40" rx="142" ry="16" fill="none" stroke="#d9a94a" stroke-width=".8" stroke-dasharray="1 3"/>
+<text x="170" y="47" text-anchor="middle" font-family="Rye,Georgia,serif" font-size="19" fill="#f6e7c1" textLength="244" lengthAdjust="spacingAndGlyphs">SILVER SPUR SALOON</text>
+<g transform="rotate(-2 170 60)">
+<ellipse cx="150" cy="63.2" rx="2.4" ry="3.2" fill="none" stroke="#a5abb2" stroke-width="1.4"/><ellipse cx="150" cy="68.8" rx="1" ry="3.2" fill="none" stroke="#a5abb2" stroke-width="1.4"/><ellipse cx="190" cy="63.2" rx="2.4" ry="3.2" fill="none" stroke="#a5abb2" stroke-width="1.4"/><ellipse cx="190" cy="68.8" rx="1" ry="3.2" fill="none" stroke="#a5abb2" stroke-width="1.4"/>
+<rect x="126" y="70" width="88" height="20" rx="4" fill="#4a2f1a" stroke="#d9a94a" stroke-width="2.2"/>
+<text x="170" y="85" text-anchor="middle" font-family="Rye,Georgia,serif" font-size="16" fill="#d9a94a" textLength="54" lengthAdjust="spacingAndGlyphs">FARO</text>
+</g></g></svg></h1>
 <div class="row bar">
   <div class="stat">Your chips<b id="chips"></b></div>
   <div class="stat">At risk<b id="risk"></b></div>
@@ -63,7 +75,7 @@ main{position:relative}
 <style>
 .box{display:flex;justify-content:center;gap:18px;margin:4px 0 2px}
 .slot{text-align:center;font-size:12px;color:var(--dim)}
-.card{width:64px;height:90px;border-radius:7px;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 27px Rye,Georgia,serif;margin:0 auto 4px;box-shadow:0 5px 10px #0008}
+.card{width:58px;height:80px;border-radius:7px;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 25px Rye,Georgia,serif;margin:0 auto 4px;box-shadow:0 5px 10px #0008}
 .card.red{color:var(--red)}
 .card.empty{background:repeating-linear-gradient(45deg,#6d2418 0 6px,#591b12 6px 12px);border:3px solid var(--paper)}
 .card.flip{animation:flip .45s ease-out}
@@ -84,7 +96,7 @@ main{position:relative}
 <style>
 .felt{background:var(--felt);border:6px solid var(--wood2);outline:1px solid var(--brass);border-radius:14px;padding:8px}
 .layout{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.spot{position:relative;height:68px;display:flex;flex-direction:column}
+.spot{position:relative;height:64px;display:flex;flex-direction:column}
 .spot button{position:relative;padding:0;border:2px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .win{flex:1;background:var(--paper);color:var(--ink)}
 .cop,.low{background:#7a4a24;color:#f6d9b8;border-color:#e59a5c!important}
