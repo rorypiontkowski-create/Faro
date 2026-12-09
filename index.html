@@ -44,6 +44,7 @@ h1{font:400 26px/1.15 Rye,Georgia,serif;color:var(--brass);margin:0;text-align:c
 <div class="row" role="group" aria-label="Dealer">
   <button id="straight">Straight dealer</button>
   <button id="crooked">Cheating dealer</button>
+  <button id="learnBtn">Greenhorn?</button>
 </div>
 
 <style>
@@ -93,7 +94,7 @@ h1{font:400 26px/1.15 Rye,Georgia,serif;color:var(--brass);margin:0;text-align:c
 <p class="hint">Tap a rank to bet. Dots show cards still in the box (the case keeper).</p>
 <div class="row controls">
   <button data-amt="5">5</button><button data-amt="10">10</button><button data-amt="25">25</button><button data-amt="100">100</button>
-  <button id="copper">Copper</button><button id="remove">Remove</button><button id="clear">Clear all</button>
+  <button id="copper">Copper</button><button id="clear">Clear all</button>
 </div>
 
 <style>
@@ -106,6 +107,8 @@ h1{font:400 26px/1.15 Rye,Georgia,serif;color:var(--brass);margin:0;text-align:c
   <div id="callInfo"></div>
   <div class="row" id="callPicks"></div>
 </div>
+
+<div class="row controls"><button id="reset">Reset game</button></div>
 
 <style>
 dialog{max-width:min(520px,92vw);background:var(--paper);color:var(--ink);border:4px solid var(--brass);border-radius:10px;padding:18px}
@@ -128,6 +131,29 @@ dialog button{color:var(--paper)}
   </ul>
   <p>Pretend chips only.</p>
   <form method="dialog"><button>Back to the table</button></form>
+</dialog>
+
+<style>
+#learn{width:min(420px,94vw);text-align:center}
+.demo{background:var(--felt);border-radius:8px;padding:10px;color:var(--paper);min-height:178px}
+.demo .row{gap:12px;align-items:flex-start;font-size:12px}
+.demo .card{width:52px;height:72px;font-size:21px}
+.demo .bet{border:1px solid var(--brass);border-radius:14px;padding:2px 10px;margin-top:8px}
+#lessonText{min-height:96px;margin:10px 0}
+</style>
+<dialog id="learn" aria-labelledby="lessonTitle">
+  <h2 id="lessonTitle"></h2>
+  <div class="demo">
+    <div class="row" id="demoCards"></div>
+    <div class="row" id="demoBets"></div>
+    <div id="demoChips"></div>
+  </div>
+  <p id="lessonText" aria-live="polite"></p>
+  <div class="row">
+    <button id="lessonBack">Back</button>
+    <button id="lessonNext" class="primary">Next</button>
+    <button id="lessonQuit">Leave</button>
+  </div>
 </dialog>
 
 <script>
@@ -187,7 +213,7 @@ function callOptions(ranks){
 }
 
 /* ---------- state ---------- */
-let S, amount=10, coppering=false, removing=false, busy=false;
+let S, amount=10, coppering=false, busy=false;
 function newDeck(){
   const deck=shuffle(Math.random);
   Object.assign(S,{deck,pos:1,turn:1,bets:{},call:null,shown:null,accusable:null,over:false,
@@ -254,8 +280,7 @@ function accuse(){
 }
 function place(key){
   if(S.over)return;
-  if(removing){delete S.bets[key];}
-  else{
+  {
     const cur=S.bets[key];
     const had=cur&&cur.c===coppering?cur.a:0;
     const free=S.chips-staked()+(cur?cur.a:0);
@@ -300,7 +325,7 @@ function draw(anim){
   });
   chip($('high'),S.bets.high);
   document.querySelectorAll('[data-amt]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.amt===amount));
-  $('copper').setAttribute('aria-pressed',coppering);$('remove').setAttribute('aria-pressed',removing);
+  $('copper').setAttribute('aria-pressed',coppering);
   $('accuse').hidden=!S.accusable;
   $('deal').textContent=S.over?'Shuffle a new deck':S.turn===LAST?'Deal the last turn':'Deal the turn';
   drawCall();
@@ -336,16 +361,51 @@ function build(){
     b.onclick=()=>place(r);$('layout').appendChild(b);
   });
   $('high').onclick=()=>place('high');
-  document.querySelectorAll('[data-amt]').forEach(b=>b.onclick=()=>{amount=+b.dataset.amt;removing=false;draw();});
-  $('copper').onclick=()=>{coppering=!coppering;removing=false;draw();};
-  $('remove').onclick=()=>{removing=!removing;draw();};
+  document.querySelectorAll('[data-amt]').forEach(b=>b.onclick=()=>{amount=+b.dataset.amt;draw();});
+  $('copper').onclick=()=>{coppering=!coppering;draw();};
   $('clear').onclick=()=>{S.bets={};S.call=null;save();draw();};
   $('deal').onclick=()=>{deal();busy=true;setTimeout(()=>busy=false,350);};
   $('accuse').onclick=accuse;
   $('straight').onclick=()=>{S.cheat=false;S.accusable=null;save();draw();};
   $('crooked').onclick=()=>{S.cheat=true;save();draw();};
+  // two taps, so a stray thumb can't wipe the stack
+  let armed=null;
+  const disarm=()=>{clearTimeout(armed);armed=null;$('reset').textContent='Reset game';};
+  $('reset').onclick=()=>{
+    if(!armed){$('reset').textContent='Tap again to reset';armed=setTimeout(disarm,3000);return;}
+    disarm();S.chips=500;newDeck();amount=10;coppering=false;save();draw();
+  };
   $('rulesBtn').onclick=()=>$('rules').showModal();
 }
+/* ---------- pretend hand: never touches the real game ---------- */
+const LESSON=[
+ {t:'Pull up a chair',x:"Here's a pretend hand with 100 pretend chips. Your real stack stays put. The first card, the soda, is dead.",c:[['Soda','9♣']],b:[],n:100},
+ {t:'Lay your bets',x:'Put 10 on the King to win. Copper 10 on the 4, which means you are betting the 4 will lose.',c:[],b:['10 on K','10 coppered on 4'],n:100},
+ {t:'A fine turn',x:'First card loses, second wins. The 4 lost and the King won, so both bets pay 10.',c:[['Loses','4♦'],['Wins','K♠']],b:['10 on K','10 coppered on 4'],n:120},
+ {t:'A quiet turn',x:'Neither of your ranks showed. Your bets sit tight for the next turn.',c:[['Loses','7♥'],['Wins','2♣']],b:['10 on K','10 coppered on 4'],n:120},
+ {t:'Claws of the tiger',x:'The King lost this time, so that 10 is gone. Your coppered 4 is still riding.',c:[['Loses','K♥'],['Wins','J♣']],b:['10 coppered on 4'],n:110},
+ {t:'A split',x:'You added 10 on the 8, and two 8s came out together. The house takes half.',c:[['Loses','8♠'],['Wins','8♦']],b:['10 coppered on 4'],n:105},
+ {t:'Call the turn',x:'Later, only a 3, a 9 and a Queen remain. You bet 10 on the exact order: 9, Queen, 3. It hits and pays 4 to 1.',c:[['Loses','9♦'],['Wins','Q♣'],['Hock','3♥']],b:['10 on 9 · Q · 3'],n:145},
+ {t:'Your turn, partner',x:'Pick a chip, tap a rank, then deal. Tap a chip on the table to take that bet back.',c:[],b:[],n:145}
+];
+let step=0;
+function node(tag,cls,text){const e=document.createElement(tag);e.className=cls;e.textContent=text;return e;}
+function lesson(){
+  const L=LESSON[step];
+  $('lessonTitle').textContent=L.t;$('lessonText').textContent=L.x;
+  $('demoCards').replaceChildren(...L.c.map(([label,card])=>{
+    const d=node('div','slot','');
+    d.append(node('div','card flip'+(/[♥♦]/.test(card)?' red':''),card),label);return d;
+  }));
+  $('demoBets').replaceChildren(...L.b.map(t=>node('span','bet',t)));
+  $('demoChips').textContent=`Pretend chips: ${L.n}`;
+  $('lessonBack').disabled=step===0;
+  $('lessonNext').textContent=step===LESSON.length-1?"Let's play":'Next';
+}
+$('learnBtn').onclick=()=>{step=0;lesson();$('learn').showModal();};
+$('lessonBack').onclick=()=>{step--;lesson();};
+$('lessonNext').onclick=()=>{if(step===LESSON.length-1)$('learn').close();else{step++;lesson();}};
+$('lessonQuit').onclick=()=>$('learn').close();
 load();build();draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
