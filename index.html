@@ -169,11 +169,46 @@ dialog button{color:var(--paper)}
     <div id="demoChips"></div>
   </div>
   <p id="lessonText" aria-live="polite"></p>
+  <p><button id="advLink" class="link" hidden>Advanced strategy →</button></p>
   <div class="row">
     <button id="lessonBack">Back</button>
     <button id="lessonNext" class="primary">Next</button>
     <button id="lessonQuit">Leave</button>
   </div>
+</dialog>
+
+<style>
+.link{background:none;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:0 0 1px;color:var(--ink);font-weight:700}
+#adv{width:min(460px,94vw);max-height:92vh;overflow:auto}
+#adv h3{font:700 14px Georgia,serif;margin:12px 0 2px}
+#adv p{margin:0 0 6px;font-size:14px}
+</style>
+<dialog id="adv" aria-labelledby="advTitle">
+  <h2 id="advTitle">Advanced strategy</h2>
+  <p>Against a straight dealer, nobody wins long-term. The best play cuts the house edge to zero. Against the cheating dealer, you can come out ahead.</p>
+  <h3>Where the house edge comes from</h3>
+  <p>Only splits. When both cards match your rank, the house takes half your bet.</p>
+  <h3>Rank bets, by cards of that rank left</h3>
+  <p><b>One card left:</b> no edge at all. It cannot split.</p>
+  <p><b>Two cards:</b> about 0.5% with a full box, 1.4% with 20 cards left, 2.9% with 10 left.</p>
+  <p><b>Three cards:</b> about 1% with a full box, 2.8% with 20 left, 6% with 10 left.</p>
+  <p><b>Four cards:</b> about 1.6% with a full box, 4.3% with 20 left, 10% with 10 left.</p>
+  <h3>Other bets</h3>
+  <p><b>High card or Low card:</b> about 3% all deck. Skip them.</p>
+  <p><b>Call the turn:</b> with three different ranks left it costs you 16.7%. With a pair left it is a fair bet.</p>
+  <h3>Rules of thumb</h3>
+  <p>1. Favor ranks with one card left.</p>
+  <p>2. Early in the deck, ranks with two to four left are cheap, so that is the time to bet bigger.</p>
+  <p>3. Late in the deck, tap the chip to pull bets on ranks with three or four left.</p>
+  <p>4. A bet on a rank with no cards left does nothing. Pull it.</p>
+  <p>5. Win or lose bets cost the same, so pick whichever side you like.</p>
+  <h3>Against the cheating dealer</h3>
+  <p>He only rigs a turn when you have chips down, and more often the more you stake. He never rigs the last three cards.</p>
+  <p>A rigged turn always costs you, and about 7 in 10 show a tell. He also fakes a tell on roughly 1 in 12 honest turns. A tell after a loss means roughly a 3 in 4 chance he cheated.</p>
+  <p>A right accusation returns your losses plus 50. A wrong one costs 25. So accuse every time you lose with a tell. Do not accuse with no tell, which loses money over time.</p>
+  <h3>The plan</h3>
+  <p>Play the cheating dealer. Keep bets small and steady on one-card ranks. Accuse on tells. The accusations are your only real source of profit.</p>
+  <form method="dialog" class="row"><button value="back" id="advBack">Back to lesson</button><button class="primary">Let's play</button></form>
 </dialog>
 
 <script>
@@ -426,12 +461,14 @@ function lesson(){
   }));
   $('demoBets').replaceChildren(...L.b.map(t=>node('span','bet',t)));
   $('demoChips').textContent=`Pretend chips: ${L.n}`;
-  $('lessonBack').disabled=step===0;
+  $('lessonBack').disabled=step===0;$('advLink').hidden=step!==LESSON.length-1;
   $('lessonNext').textContent=step===LESSON.length-1?"Let's play":'Next';
 }
 $('learnBtn').onclick=()=>{step=0;lesson();$('learn').showModal();};
 $('lessonBack').onclick=()=>{step--;lesson();};
 $('lessonNext').onclick=()=>{if(step===LESSON.length-1)$('learn').close();else{step++;lesson();}};
+$('advLink').onclick=()=>{$('learn').close();$('adv').showModal();$('adv').scrollTop=0;};
+$('advBack').onclick=e=>{e.preventDefault();$('adv').close();$('learn').showModal();};
 $('lessonQuit').onclick=()=>$('learn').close();
 load();build();draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
