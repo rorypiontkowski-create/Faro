@@ -80,6 +80,8 @@ h1{font:400 26px/1.15 Rye,Georgia,serif;color:var(--brass);margin:0;text-align:c
 .dots{font:9px/1 sans-serif;letter-spacing:1px;margin-top:3px;color:var(--felt)}
 .high{width:100%;margin-top:6px;position:relative;background:transparent}
 .controls{margin-top:10px}
+.chips{flex-wrap:nowrap;gap:4px}
+.chips button{flex:1 1 auto;padding:9px 3px;font-size:14px;white-space:nowrap}
 #deal{flex:1 1 0;font:400 20px Rye,Georgia,serif;padding:13px}
 .hint{display:none}
 </style>
@@ -92,9 +94,9 @@ h1{font:400 26px/1.15 Rye,Georgia,serif;color:var(--brass);margin:0;text-align:c
   <button id="accuse" hidden>Call him a cheat!</button>
 </div>
 <p class="hint">Tap a rank to bet. Dots show cards still in the box (the case keeper).</p>
-<div class="row controls">
+<div class="row controls chips">
   <button data-amt="5">5</button><button data-amt="10">10</button><button data-amt="25">25</button><button data-amt="100">100</button>
-  <button id="copper">Copper</button><button id="clear">Clear all</button>
+  <button id="copper">Copper</button><button id="clear">Clear</button><button id="reset">Reset</button>
 </div>
 
 <style>
@@ -107,8 +109,6 @@ h1{font:400 26px/1.15 Rye,Georgia,serif;color:var(--brass);margin:0;text-align:c
   <div id="callInfo"></div>
   <div class="row" id="callPicks"></div>
 </div>
-
-<div class="row controls"><button id="reset">Reset game</button></div>
 
 <style>
 dialog{max-width:min(520px,92vw);background:var(--paper);color:var(--ink);border:4px solid var(--brass);border-radius:10px;padding:18px}
@@ -370,9 +370,9 @@ function build(){
   $('crooked').onclick=()=>{S.cheat=true;save();draw();};
   // two taps, so a stray thumb can't wipe the stack
   let armed=null;
-  const disarm=()=>{clearTimeout(armed);armed=null;$('reset').textContent='Reset game';};
+  const disarm=()=>{clearTimeout(armed);armed=null;$('reset').textContent='Reset';};
   $('reset').onclick=()=>{
-    if(!armed){$('reset').textContent='Tap again to reset';armed=setTimeout(disarm,3000);return;}
+    if(!armed){$('reset').textContent='Sure?';armed=setTimeout(disarm,3000);return;}
     disarm();S.chips=500;newDeck();amount=10;coppering=false;save();draw();
   };
   $('rulesBtn').onclick=()=>$('rules').showModal();
