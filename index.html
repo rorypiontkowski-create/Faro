@@ -89,7 +89,7 @@ h1{font:400 26px/1.15 Rye,Georgia,serif;color:var(--brass);margin:0;text-align:c
 <p class="hint">Tap a rank to bet. Dots show cards still in the box (the case keeper).</p>
 <div class="row controls">
   <button data-amt="5">5</button><button data-amt="10">10</button><button data-amt="25">25</button><button data-amt="100">100</button>
-  <button id="copper">Copper</button><button id="remove">Remove</button><button id="clear">Clear all</button>
+  <button id="copper">Copper</button><button id="remove">Remove</button><button id="clear">Clear</button>
 </div>
 
 <style>
@@ -102,7 +102,7 @@ h1{font:400 26px/1.15 Rye,Georgia,serif;color:var(--brass);margin:0;text-align:c
   <div id="callInfo"></div>
   <div class="row" id="callPicks"></div>
 </div>
-<div class="row controls">
+<div class="row controls actions">
   <button id="deal" class="primary">Deal the turn</button>
   <button id="accuse" hidden>Call him a cheat!</button>
 </div>
@@ -130,6 +130,33 @@ dialog button{color:var(--paper)}
   <form method="dialog"><button>Back to the table</button></form>
 </dialog>
 
+<style>
+/* phones: fit the whole table on one screen */
+@media (max-width:500px){
+ body{font-size:13px}
+ main{padding:4px 8px 8px}
+ h1{font-size:17px}
+ button{padding:5px 8px}
+ .bar{margin:3px 0}
+ .stat{font-size:10px}.stat b{font-size:15px;line-height:1.2}
+ .box{margin:6px 0 2px;gap:14px}
+ .slot{font-size:10px}
+ .card{width:46px;height:62px;font-size:19px;margin-bottom:1px}
+ #result{min-height:18px}
+ #say{min-height:34px;font-size:11px;line-height:1.4;margin:0 0 4px}
+ .felt{padding:5px;border-width:3px}
+ .layout{gap:4px;row-gap:6px}
+ .spot{height:54px;padding:0}.spot .r{font-size:17px;line-height:1.1}.spot .s{font-size:11px}
+ .spot.seven{height:auto}
+ .chip{min-width:23px;height:23px;line-height:19px;font-size:10px}
+ .hint{display:none}
+ .controls{margin-top:6px;gap:4px}
+ .controls button{padding:7px 6px;min-width:30px}
+ #deal{flex:1 1 0;font-size:17px;padding:10px}
+ .panel{margin-top:6px;padding:6px}
+ .actions{position:sticky;bottom:0;padding:6px 0 max(4px,env(safe-area-inset-bottom));background:#24150d;z-index:2}
+}
+</style>
 <script>
 "use strict";
 const NAMES=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
