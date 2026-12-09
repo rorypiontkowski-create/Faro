@@ -47,7 +47,7 @@ h1{font:400 26px/1.15 Rye,Georgia,serif;color:var(--brass);margin:0;text-align:c
 </div>
 
 <style>
-.box{display:flex;justify-content:center;gap:18px;margin:14px 0 6px}
+.box{display:flex;justify-content:center;gap:18px;margin:8px 0 4px}
 .slot{text-align:center;font-size:12px;color:var(--dim)}
 .card{width:68px;height:96px;border-radius:7px;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 28px Rye,Georgia,serif;margin:0 auto 4px;box-shadow:0 5px 10px #0008}
 .card.red{color:var(--red)}
@@ -56,7 +56,7 @@ h1{font:400 26px/1.15 Rye,Georgia,serif;color:var(--brass);margin:0;text-align:c
 .card.shake{animation:flip .45s ease-out,shake .5s .45s}
 @keyframes flip{from{transform:rotateY(90deg) translateY(-10px)}to{transform:none}}
 @keyframes shake{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
-#say{min-height:44px;text-align:center;font-style:italic;margin:4px 0 10px}
+#say{min-height:44px;text-align:center;font-style:italic;margin:0 0 4px}
 #result{min-height:22px;text-align:center;font-weight:700;color:var(--brass)}
 </style>
 <div class="box">
@@ -79,17 +79,21 @@ h1{font:400 26px/1.15 Rye,Georgia,serif;color:var(--brass);margin:0;text-align:c
 .dots{font:9px/1 sans-serif;letter-spacing:1px;margin-top:3px;color:var(--felt)}
 .high{width:100%;margin-top:6px;position:relative;background:transparent}
 .controls{margin-top:10px}
-#deal{flex:1 1 100%;font:400 20px Rye,Georgia,serif;padding:13px}
-.hint{text-align:center;font-size:12px;color:var(--dim);margin:8px 0 0}
+#deal{flex:1 1 0;font:400 20px Rye,Georgia,serif;padding:13px}
+.hint{display:none}
 </style>
 <div class="felt">
   <div class="layout" id="layout"></div>
   <button class="high" id="high">High card</button>
 </div>
+<div class="row controls">
+  <button id="deal" class="primary">Deal the turn</button>
+  <button id="accuse" hidden>Call him a cheat!</button>
+</div>
 <p class="hint">Tap a rank to bet. Dots show cards still in the box (the case keeper).</p>
 <div class="row controls">
   <button data-amt="5">5</button><button data-amt="10">10</button><button data-amt="25">25</button><button data-amt="100">100</button>
-  <button id="copper">Copper</button><button id="remove">Remove</button><button id="clear">Clear</button>
+  <button id="copper">Copper</button><button id="remove">Remove</button><button id="clear">Clear all</button>
 </div>
 
 <style>
@@ -101,10 +105,6 @@ h1{font:400 26px/1.15 Rye,Georgia,serif;color:var(--brass);margin:0;text-align:c
   <b>Call the turn</b>
   <div id="callInfo"></div>
   <div class="row" id="callPicks"></div>
-</div>
-<div class="row controls actions">
-  <button id="deal" class="primary">Deal the turn</button>
-  <button id="accuse" hidden>Call him a cheat!</button>
 </div>
 
 <style>
@@ -130,33 +130,6 @@ dialog button{color:var(--paper)}
   <form method="dialog"><button>Back to the table</button></form>
 </dialog>
 
-<style>
-/* phones: fit the whole table on one screen */
-@media (max-width:500px){
- body{font-size:13px}
- main{padding:4px 8px 8px}
- h1{font-size:17px}
- button{padding:5px 8px}
- .bar{margin:3px 0}
- .stat{font-size:10px}.stat b{font-size:15px;line-height:1.2}
- .box{margin:6px 0 2px;gap:14px}
- .slot{font-size:10px}
- .card{width:46px;height:62px;font-size:19px;margin-bottom:1px}
- #result{min-height:18px}
- #say{min-height:34px;font-size:11px;line-height:1.4;margin:0 0 4px}
- .felt{padding:5px;border-width:3px}
- .layout{gap:4px;row-gap:6px}
- .spot{height:54px;padding:0}.spot .r{font-size:17px;line-height:1.1}.spot .s{font-size:11px}
- .spot.seven{height:auto}
- .chip{min-width:23px;height:23px;line-height:19px;font-size:10px}
- .hint{display:none}
- .controls{margin-top:6px;gap:4px}
- .controls button{padding:7px 6px;min-width:30px}
- #deal{flex:1 1 0;font-size:17px;padding:10px}
- .panel{margin-top:6px;padding:6px}
- .actions{position:sticky;bottom:0;padding:6px 0 max(4px,env(safe-area-inset-bottom));background:#24150d;z-index:2}
-}
-</style>
 <script>
 "use strict";
 const NAMES=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
