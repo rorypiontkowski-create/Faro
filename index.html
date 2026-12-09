@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faro at the Silver Spur</title>
+<meta name="claude:search" content="A solo Faro card game set in an Old West saloon, played with pretend chips. Bet on ranks, copper bets, call the final turn, and choose an honest or cheating dealer you can accuse. Green felt layout with a case keeper.">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* walnut, felt, brass, parchment; Rye for signage only */
+:root{--wood:#24150d;--wood2:#3a2315;--felt:#1d4a34;--brass:#d6a84b;--paper:#f1e3c2;--ink:#231a12;--red:#a82a1e;--dim:#bda982}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#24150d}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,var(--wood2),var(--wood) 70%) fixed;color:var(--paper);font:15px/1.45 'Libre Baskerville',Georgia,serif}
+main{max-width:620px;margin:0 auto;padding:12px 10px 32px}
+button{font:inherit;color:inherit;cursor:pointer;background:var(--wood2);border:1px solid var(--brass);border-radius:6px;padding:9px 12px}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button[aria-pressed=true],.primary{background:var(--brass);color:var(--ink);font-weight:700}
+h1{font:400 26px/1.15 Rye,Georgia,serif;color:var(--brass);margin:0;text-align:center}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#24150d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Faro">
+</head>
+<body>
+<main>
+<style>
+.bar{justify-content:space-between;margin:10px 0}
+.stat b{display:block;font-size:19px;color:var(--brass)}
+.stat{font-size:12px;color:var(--dim)}
+</style>
+<h1>Faro at the Silver Spur</h1>
+<div class="row bar">
+  <div class="stat">Your chips<b id="chips"></b></div>
+  <div class="stat">At risk<b id="risk"></b></div>
+  <div class="stat">Turn<b id="turn"></b></div>
+  <button id="rulesBtn">How to play</button>
+</div>
+<div class="row" role="group" aria-label="Dealer">
+  <button id="straight">Straight dealer</button>
+  <button id="crooked">Cheating dealer</button>
+</div>
+
+<style>
+.box{display:flex;justify-content:center;gap:18px;margin:14px 0 6px}
+.slot{text-align:center;font-size:12px;color:var(--dim)}
+.card{width:68px;height:96px;border-radius:7px;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 28px Rye,Georgia,serif;margin:0 auto 4px;box-shadow:0 5px 10px #0008}
+.card.red{color:var(--red)}
+.card.empty{background:repeating-linear-gradient(45deg,#6d2418 0 6px,#591b12 6px 12px);border:3px solid var(--paper)}
+.card.flip{animation:flip .45s ease-out}
+.card.shake{animation:flip .45s ease-out,shake .5s .45s}
+@keyframes flip{from{transform:rotateY(90deg) translateY(-10px)}to{transform:none}}
+@keyframes shake{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+#say{min-height:44px;text-align:center;font-style:italic;margin:4px 0 10px}
+#result{min-height:22px;text-align:center;font-weight:700;color:var(--brass)}
+</style>
+<div class="box">
+  <div class="slot"><div class="card empty" id="loser"></div>Loses</div>
+  <div class="slot"><div class="card empty" id="winner"></div>Wins</div>
+  <div class="slot" id="hockSlot" hidden><div class="card empty" id="hock"></div>Hock</div>
+</div>
+<div id="result" aria-live="polite"></div>
+<div id="say" aria-live="polite"></div>
+
+<style>
+.felt{background:var(--felt);border:6px solid var(--wood2);outline:1px solid var(--brass);border-radius:14px;padding:8px}
+.layout{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.spot{position:relative;padding:0;height:78px;background:var(--paper);color:var(--ink);border:2px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.spot .r{font:400 21px Rye,Georgia,serif}
+.spot .s{font-size:15px;line-height:1}
+.spot.seven{grid-column:7;grid-row:1/3;height:auto}
+.chip{position:absolute;top:-6px;right:-4px;min-width:27px;height:27px;border-radius:50%;background:var(--red);color:#fff;font:700 11px/23px sans-serif;border:2px dashed #fff;z-index:1}
+.chip.cop{background:#7a4a24;border:2px solid #e59a5c}
+.dots{font:9px/1 sans-serif;letter-spacing:1px;margin-top:3px;color:var(--felt)}
+.high{width:100%;margin-top:6px;position:relative;background:transparent}
+.controls{margin-top:10px}
+#deal{flex:1 1 100%;font:400 20px Rye,Georgia,serif;padding:13px}
+.hint{text-align:center;font-size:12px;color:var(--dim);margin:8px 0 0}
+</style>
+<div class="felt">
+  <div class="layout" id="layout"></div>
+  <button class="high" id="high">High card</button>
+</div>
+<p class="hint">Tap a rank to bet. Dots show cards still in the box (the case keeper).</p>
+<div class="row controls">
+  <button data-amt="5">5</button><button data-amt="10">10</button><button data-amt="25">25</button><button data-amt="100">100</button>
+  <button id="copper">Copper</button><button id="remove">Remove</button><button id="clear">Clear all</button>
+</div>
+
+<style>
+.panel{margin-top:12px;padding:12px;border:1px solid var(--brass);border-radius:10px;background:#0004;text-align:center}
+.panel[hidden]{display:none}
+.panel .row{margin-top:8px}
+</style>
+<div class="panel" id="callPanel" hidden>
+  <b>Call the turn</b>
+  <div id="callInfo"></div>
+  <div class="row" id="callPicks"></div>
+</div>
+<div class="row controls">
+  <button id="deal" class="primary">Deal the turn</button>
+  <button id="accuse" hidden>Call him a cheat!</button>
+</div>
+
+<style>
+dialog{max-width:min(520px,92vw);background:var(--paper);color:var(--ink);border:4px solid var(--brass);border-radius:10px;padding:18px}
+dialog::backdrop{background:#000a}
+dialog h2{font:400 20px Rye,Georgia,serif;margin:0 0 8px}
+dialog li{margin-bottom:6px}
+dialog button{color:var(--paper)}
+</style>
+<dialog id="rules">
+  <h2>How Faro works</h2>
+  <ul>
+    <li>Suits never matter. You bet on ranks.</li>
+    <li>The first card, the <b>soda</b>, is dead. Each turn then draws a losing card and a winning card.</li>
+    <li>A bet wins even money if its rank is the winner, and loses if it is the loser. Otherwise it stays.</li>
+    <li><b>Copper</b> a bet to reverse it: you want that rank to lose.</li>
+    <li><b>Split:</b> both cards match your rank. The house takes half.</li>
+    <li><b>High card</b> wins when the winner outranks the loser (ace low). On a pair the house takes half.</li>
+    <li><b>Call the turn:</b> with three cards left, name their order. Pays 4 to 1, or 2 to 1 if two match.</li>
+    <li><b>Cheating dealer:</b> he sometimes stacks a turn against your money. Watch for a tell. Accuse him before the next deal. Right: losses returned plus 50. Wrong: you pay 25.</li>
+  </ul>
+  <p>Pretend chips only.</p>
+  <form method="dialog"><button>Back to the table</button></form>
+</dialog>
+
+<script>
+"use strict";
+const NAMES=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const SUITS=['♠','♥','♦','♣'];
+const LIMIT=100, LAST=25, KEY='faro-v1';
+
+/* ---------- engine (no DOM) ---------- */
+function shuffle(rng){
+  const d=[];for(let s=0;s<4;s++)for(let r=1;r<=13;r++)d.push({r,s});
+  for(let i=d.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[d[i],d[j]]=[d[j],d[i]];}
+  return d;
+}
+// net change for one bet; keep=true if the stake stays on the layout
+function settleBet(key,bet,l,w){
+  const half=Math.ceil(bet.a/2);
+  if(key==='high'){
+    if(l===w)return{net:-half,keep:false};
+    const won=(w>l)!==bet.c;
+    return{net:won?bet.a:-bet.a,keep:won};
+  }
+  const r=+key;
+  if(l===r&&w===r)return{net:-half,keep:false};
+  if(l!==r&&w!==r)return{net:0,keep:true};
+  const won=(w===r)!==bet.c;
+  return{net:won?bet.a:-bet.a,keep:won};
+}
+function turnNet(bets,l,w){
+  return Object.entries(bets).reduce((t,[k,b])=>t+settleBet(k,b,l,w).net,0);
+}
+// reorder undealt cards so this turn hurts the player most; composition is unchanged
+function rig(deck,pos,bets){
+  const rest=deck.slice(pos);
+  // the final three must stay as they are, so no rigging there
+  if(rest.length<=3)return false;
+  let best=null,bestNet=turnNet(bets,rest[0].r,rest[1].r);
+  const honest=bestNet;
+  for(let i=0;i<rest.length;i++)for(let j=0;j<rest.length;j++){
+    if(i===j)continue;
+    const n=turnNet(bets,rest[i].r,rest[j].r);
+    if(n<bestNet){bestNet=n;best=[i,j];}
+  }
+  if(!best||bestNet>=0||bestNet>=honest)return false;
+  const a=rest[best[0]],b=rest[best[1]];
+  const others=rest.filter((_,i)=>i!==best[0]&&i!==best[1]);
+  deck.splice(pos,rest.length,a,b,...others);
+  return true;
+}
+function callOptions(ranks){
+  const out=new Map();
+  [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]].forEach(p=>{
+    const o=p.map(i=>ranks[i]);out.set(o.join(','),o);
+  });
+  const distinct=new Set(ranks).size;
+  return distinct===1?{pays:0,list:[]}:{pays:distinct===3?4:2,list:[...out.values()].sort((a,b)=>a[0]-b[0]||a[1]-b[1])};
+}
+
+/* ---------- state ---------- */
+let S, amount=10, coppering=false, removing=false, busy=false;
+function newDeck(){
+  const deck=shuffle(Math.random);
+  Object.assign(S,{deck,pos:1,turn:1,bets:{},call:null,shown:null,accusable:null,over:false,
+    line:`Fresh deck. The soda is the ${NAMES[deck[0].r]}${SUITS[deck[0].s]}. Place your bets.`,result:''});
+}
+function load(){
+  try{
+    const v=JSON.parse(localStorage.getItem(KEY));
+    if(v&&Array.isArray(v.deck)&&v.deck.length===52){S=v;return;}
+  }catch(e){}
+  S={chips:500,cheat:false};newDeck();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const staked=()=>Object.values(S.bets).reduce((t,b)=>t+b.a,0)+(S.call?S.call.a:0);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+function deal(){
+  if(busy)return;
+  if(S.over){if(S.chips<=0&&!staked())S.chips=500;newDeck();draw();return;}
+  const final=S.turn===LAST;
+  let rigged=false;
+  if(!final&&S.cheat&&staked()>0&&Math.random()<Math.min(.45,.18+staked()/600))rigged=rig(S.deck,S.pos,S.bets);
+  const l=S.deck[S.pos],w=S.deck[S.pos+1],h=final?S.deck[S.pos+2]:null;
+  const before=JSON.parse(JSON.stringify(S.bets));
+  let net=0;
+  for(const[k,b]of Object.entries(S.bets)){
+    const o=settleBet(k,b,l.r,w.r);net+=o.net;
+    if(!o.keep)delete S.bets[k];
+  }
+  if(final&&S.call){
+    const hit=S.call.order.join()===[l.r,w.r,h.r].join();
+    net+=hit?S.call.a*S.call.pays:-S.call.a;S.call=null;
+  }
+  S.chips+=net;
+  S.shown={l,w,h,tell:rigged&&Math.random()<.7};
+  S.accusable=S.cheat&&!final?{rigged,net,before}:null;
+  S.result=net>0?`You win ${net}`:net<0?`You lose ${-net}`:'No money moves';
+  if(l.r===w.r)S.result+=` · Split on ${NAMES[l.r]}s`;
+  if(S.shown.tell)S.line=pick(["The dealer's thumb lingers on the box.","You hear a faint click under the table.","The dealer coughs and adjusts his cuff."]);
+  else if(S.cheat&&Math.random()<.08)S.line=pick(["The dealer adjusts his cuff.","The dealer's thumb lingers on the box."]);
+  else S.line=net>0?pick(['"Lady Luck is sweet on you."','"Enjoy it while it lasts, friend."']):net<0?pick(['"House thanks you kindly."','"Buck the tiger, get the claws."']):pick(['"Cards are shy tonight."','The piano plays on.']);
+  S.pos+=final?3:2;
+  if(final){S.over=true;S.bets={};S.line='That is the deck. Shuffle up for another.';}
+  else S.turn++;
+  // never leave more on the layout than the player can cover
+  for(const k of Object.keys(S.bets)){if(staked()>S.chips)delete S.bets[k];}
+  if(S.chips<=0){S.chips=0;S.bets={};S.line="You're cleaned out. Deal again for a fresh stake.";S.over=true;S.accusable=S.cheat&&!final?S.accusable:null;}
+  save();draw(true);
+}
+function accuse(){
+  const a=S.accusable;if(!a)return;
+  S.accusable=null;
+  if(a.rigged){
+    const back=Math.max(0,-a.net)+50;
+    S.chips+=back;S.bets=a.before;S.over=S.turn>LAST;
+    for(const k of Object.keys(S.bets)){if(staked()>S.chips)delete S.bets[k];}
+    S.result=`Caught him! +${back} chips`;S.line='The saloon turns to stare. "Honest mistake, friend..."';
+  }else{
+    const fine=Math.min(25,S.chips);S.chips-=fine;
+    for(const k of Object.keys(S.bets)){if(staked()>S.chips)delete S.bets[k];}
+    S.result=`False accusation. -${fine} chips`;S.line='"You calling me crooked? That round is on you."';
+  }
+  save();draw();
+}
+function place(key){
+  if(S.over)return;
+  if(removing){delete S.bets[key];}
+  else{
+    const cur=S.bets[key];
+    const had=cur&&cur.c===coppering?cur.a:0;
+    const free=S.chips-staked()+(cur?cur.a:0);
+    const a=Math.min(had+amount,LIMIT,free);
+    if(a<=0){S.line='"Your chips are all spoken for."';draw();return;}
+    S.bets[key]={a,c:coppering};
+  }
+  save();draw();
+}
+
+/* ---------- view ---------- */
+const $=id=>document.getElementById(id);
+function face(el,c,anim){
+  el.className='card'+(c?(c.s===1||c.s===2?' red':''):' empty');
+  el.textContent=c?NAMES[c.r]+SUITS[c.s]:'';
+  if(c&&anim){void el.offsetWidth;el.classList.add(anim);}
+}
+function chip(el,bet){
+  el.querySelector('.chip')?.remove();
+  if(!bet)return;
+  const s=document.createElement('span');s.className='chip'+(bet.c?' cop':'');s.textContent=bet.a;
+  s.title=bet.c?'Coppered':'';el.appendChild(s);
+}
+function draw(anim){
+  $('chips').textContent=S.chips;$('risk').textContent=staked();
+  $('turn').textContent=`${Math.min(S.turn,LAST)} / ${LAST}`;
+  $('straight').setAttribute('aria-pressed',!S.cheat);$('crooked').setAttribute('aria-pressed',S.cheat);
+  const sh=S.shown;
+  face($('loser'),sh?.l,anim&&'flip');
+  face($('winner'),sh?.w,anim&&(sh.tell?'shake':'flip'));
+  $('hockSlot').hidden=!(sh&&sh.h);face($('hock'),sh?.h,anim&&'flip');
+  $('say').textContent=S.line;$('result').textContent=S.result;
+  const left=Array(14).fill(0);S.deck.slice(S.pos).forEach(c=>left[c.r]++);
+  document.querySelectorAll('.spot').forEach(b=>{
+    const r=+b.dataset.r,bet=S.bets[r];
+    b.querySelector('.dots').textContent='●'.repeat(left[r])+'○'.repeat(4-left[r]);
+    b.setAttribute('aria-label',`${NAMES[r]}, ${left[r]} left${bet?`, bet ${bet.a}${bet.c?' coppered':''}`:''}`);
+    chip(b,bet);
+  });
+  chip($('high'),S.bets.high);
+  document.querySelectorAll('[data-amt]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.amt===amount));
+  $('copper').setAttribute('aria-pressed',coppering);$('remove').setAttribute('aria-pressed',removing);
+  $('accuse').hidden=!S.accusable;
+  $('deal').textContent=S.over?'Shuffle a new deck':S.turn===LAST?'Deal the last turn':'Deal the turn';
+  drawCall();
+}
+function drawCall(){
+  const on=!S.over&&S.turn===LAST;
+  $('callPanel').hidden=!on;if(!on)return;
+  const ranks=S.deck.slice(S.pos).map(c=>c.r).sort((a,b)=>a-b);
+  const o=callOptions(ranks);
+  $('callInfo').textContent=o.pays?`Left: ${ranks.map(r=>NAMES[r]).join(', ')}. Pick loser, winner, hock. Pays ${o.pays} to 1 with your selected chip.`:'Three of a kind left. No call this deck.';
+  $('callPicks').replaceChildren(...o.list.map(order=>{
+    const b=document.createElement('button');
+    const sel=S.call&&S.call.order.join()===order.join();
+    b.textContent=order.map(r=>NAMES[r]).join(' · ')+(sel?` (${S.call.a})`:'');
+    b.setAttribute('aria-pressed',!!sel);
+    b.onclick=()=>{
+      if(sel)S.call=null;
+      else{
+        const a=Math.min(amount,S.chips-staked()+(S.call?S.call.a:0));
+        if(a>0)S.call={order,a,pays:o.pays};
+      }
+      save();draw();
+    };
+    return b;
+  }));
+}
+function build(){
+  // Faro layout: K..8 across the top, A..6 below, 7 at the turn
+  [13,12,11,10,9,8,7,1,2,3,4,5,6].forEach(r=>{
+    const b=document.createElement('button');
+    b.className='spot'+(r===7?' seven':'');b.dataset.r=r;
+    for(const[c,t]of[['r',NAMES[r]],['s','♠'],['dots','']]){const s=document.createElement('span');s.className=c;s.textContent=t;b.appendChild(s);}
+    b.onclick=()=>place(r);$('layout').appendChild(b);
+  });
+  $('high').onclick=()=>place('high');
+  document.querySelectorAll('[data-amt]').forEach(b=>b.onclick=()=>{amount=+b.dataset.amt;removing=false;draw();});
+  $('copper').onclick=()=>{coppering=!coppering;removing=false;draw();};
+  $('remove').onclick=()=>{removing=!removing;draw();};
+  $('clear').onclick=()=>{S.bets={};S.call=null;save();draw();};
+  $('deal').onclick=()=>{deal();busy=true;setTimeout(()=>busy=false,350);};
+  $('accuse').onclick=accuse;
+  $('straight').onclick=()=>{S.cheat=false;S.accusable=null;save();draw();};
+  $('crooked').onclick=()=>{S.cheat=true;save();draw();};
+  $('rulesBtn').onclick=()=>$('rules').showModal();
+}
+load();build();draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</main>
+</body>
+</html>
