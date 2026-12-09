@@ -36,6 +36,8 @@ h1{font:400 26px/1.15 Rye,Georgia,serif;color:var(--brass);margin:0;text-align:c
 select{font:inherit;color:var(--paper);background:var(--wood2);border:1px solid var(--brass);border-radius:6px;padding:9px 10px;min-width:0}
 .stat b{display:block;font-size:19px;color:var(--brass)}
 .stat{font-size:12px;color:var(--dim)}
+#statsTable{width:100%;border-collapse:collapse}#statsTable td{padding:5px 2px;border-bottom:1px solid #0002}#statsTable td:last-child{text-align:right;font-weight:700}
+#stats .row button{flex:1;white-space:nowrap}
 </style>
 <h1>Faro at the Silver Spur</h1>
 <div class="row bar">
@@ -50,6 +52,7 @@ select{font:inherit;color:var(--paper);background:var(--wood2);border:1px solid 
     <option value="straight">Straight dealer</option>
     <option value="crooked">Cheating dealer</option>
   </select>
+  <button id="statsBtn">Stats</button>
 </div>
 
 <style>
@@ -151,6 +154,12 @@ dialog h2{font:400 20px Rye,Georgia,serif;margin:0 0 8px}
 dialog li{margin-bottom:6px}
 dialog button{color:var(--paper)}
 </style>
+<dialog id="stats" aria-labelledby="statsTitle">
+  <h2 id="statsTitle">Your record</h2>
+  <table id="statsTable"></table>
+  <div class="row" style="margin-top:12px"><button id="soundBtn" aria-pressed="true">Sound: on</button><button id="statsReset">Clear stats</button></div>
+  <form method="dialog" style="margin-top:12px"><button class="primary">Back to the table</button></form>
+</dialog>
 <dialog id="rules">
   <h2>How Faro works</h2>
   <ul>
@@ -276,20 +285,21 @@ function turnNet(bets,l,w,left){
 // reorder undealt cards so this turn hurts the player most; composition is unchanged
 function rig(deck,pos,bets){
   const rest=deck.slice(pos);
-  // the final three must stay as they are, so no rigging there
-  if(rest.length<=3)return false;
+  // the final three stay exactly as shuffled; only cards before them can be moved
+  const pool=rest.slice(0,rest.length-3);
+  if(pool.length<2)return false;
   const left=counts(rest);
-  let best=null,bestNet=turnNet(bets,rest[0].r,rest[1].r,left);
+  let best=null,bestNet=turnNet(bets,pool[0].r,pool[1].r,left);
   const honest=bestNet;
-  for(let i=0;i<rest.length;i++)for(let j=0;j<rest.length;j++){
+  for(let i=0;i<pool.length;i++)for(let j=0;j<pool.length;j++){
     if(i===j)continue;
-    const n=turnNet(bets,rest[i].r,rest[j].r,left);
+    const n=turnNet(bets,pool[i].r,pool[j].r,left);
     if(n<bestNet){bestNet=n;best=[i,j];}
   }
   if(!best||bestNet>=0||bestNet>=honest)return false;
-  const a=rest[best[0]],b=rest[best[1]];
-  const others=rest.filter((_,i)=>i!==best[0]&&i!==best[1]);
-  deck.splice(pos,rest.length,a,b,...others);
+  const a=pool[best[0]],b=pool[best[1]];
+  const others=pool.filter((_,i)=>i!==best[0]&&i!==best[1]);
+  deck.splice(pos,pool.length,a,b,...others);
   return true;
 }
 function callOptions(ranks){
@@ -299,6 +309,54 @@ function callOptions(ranks){
   });
   const distinct=new Set(ranks).size;
   return distinct===1?{pays:0,list:[]}:{pays:distinct===3?4:2,list:[...out.values()].sort((a,b)=>a[0]-b[0]||a[1]-b[1])};
+}
+
+/* ---------- stats and sound ---------- */
+const SKEY='faro-stats-v1';
+const ST0={decks:0,turns:0,peak:1000,bigWin:0,bigLoss:0,caught:0,falseAcc:0,busts:0,sound:true};
+let ST;
+function loadStats(){try{ST={...ST0,...JSON.parse(localStorage.getItem(SKEY))};}catch(e){ST={...ST0};}}
+function saveStats(){try{localStorage.setItem(SKEY,JSON.stringify(ST));}catch(e){}}
+let AC=null;
+function tone(f,t0,d,type='triangle',g=.12){
+  if(!AC)return;
+  const o=AC.createOscillator(),v=AC.createGain();
+  o.type=type;o.frequency.value=f;
+  const t=AC.currentTime+t0;
+  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(v);v.connect(AC.destination);o.start(t);o.stop(t+d+.02);
+}
+function sfx(n){
+  if(!ST.sound)return;
+  try{
+    if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    ({
+      chip:()=>{tone(1400,0,.05,'square',.04);tone(900,.03,.06,'square',.03);},
+      deal:()=>{tone(200,0,.06,'square',.05);tone(260,.14,.06,'square',.05);},
+      win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.08,.22)),
+      lose:()=>{tone(196,0,.3,'sawtooth',.07);tone(147,.14,.4,'sawtooth',.07);},
+      split:()=>{tone(330,0,.15);tone(311,.12,.25);},
+      bust:()=>[262,220,185,147].forEach((f,i)=>tone(f,i*.16,.35,'sawtooth',.07)),
+      catch:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.3)),
+      wrong:()=>{tone(150,0,.25,'square',.06);},
+    })[n]();
+  }catch(e){}
+}
+function tally(net,{busted=false,finished=false}={}){
+  ST.turns++;
+  if(net>ST.bigWin)ST.bigWin=net;
+  if(-net>ST.bigLoss)ST.bigLoss=-net;
+  if(S.chips>ST.peak)ST.peak=S.chips;
+  if(busted)ST.busts++;
+  if(finished)ST.decks++;
+  saveStats();
+}
+function drawStats(){
+  const rows=[['Decks finished',ST.decks],['Turns dealt',ST.turns],['Peak chips',fmt(ST.peak)],['Biggest win',fmt(ST.bigWin)],['Biggest loss',fmt(ST.bigLoss)],['Cheats caught',ST.caught],['False accusations',ST.falseAcc],['Times cleaned out',ST.busts]];
+  $('statsTable').replaceChildren(...rows.map(([a,b])=>{const tr=document.createElement('tr');
+    for(const t of[a,b]){const td=document.createElement('td');td.textContent=t;tr.appendChild(td);}return tr;}));
+  const sb=$('soundBtn');sb.textContent='Sound: '+(ST.sound?'on':'off');sb.setAttribute('aria-pressed',ST.sound);
 }
 
 /* ---------- state ---------- */
@@ -345,12 +403,15 @@ function deal(){
   if(S.shown.tell)S.line=pick(["The dealer's thumb lingers on the box.","You hear a faint click under the table.","The dealer coughs and adjusts his cuff."]);
   else if(S.cheat&&Math.random()<.08)S.line=pick(["The dealer adjusts his cuff.","The dealer's thumb lingers on the box."]);
   else S.line=net>0?pick(['"Lady Luck is sweet on you."','"Enjoy it while it lasts, friend."']):net<0?pick(['"House thanks you kindly."','"Buck the tiger, get the claws."']):pick(['"Cards are shy tonight."','The piano plays on.']);
+  const busted=S.chips<=0;
   S.pos+=final?3:2;
   if(final){S.over=true;S.bets={};S.line='That is the deck. Shuffle up for another.';}
   else S.turn++;
   // never leave more on the layout than the player can cover
   for(const k of Object.keys(S.bets)){if(staked()>S.chips)delete S.bets[k];}
   if(S.chips<=0){S.chips=0;S.bets={};S.line="You're cleaned out. Deal again for a fresh stake.";S.over=true;S.accusable=S.cheat&&!final?S.accusable:null;}
+  tally(net,{busted,finished:final||busted});
+  sfx(busted?'bust':l.r===w.r&&Object.keys(before).length?'split':net>0?'win':net<0?'lose':'deal');
   save();draw(true);
 }
 function accuse(){
@@ -360,8 +421,10 @@ function accuse(){
     const back=Math.max(0,-a.net)+50;
     S.chips=r2(S.chips+back);S.bets=a.before;S.over=S.turn>LAST;
     for(const k of Object.keys(S.bets)){if(staked()>S.chips)delete S.bets[k];}
+    ST.caught++;if(S.chips>ST.peak)ST.peak=S.chips;saveStats();sfx('catch');
     S.result=`Caught him! +${fmt(back)} chips`;S.line='The saloon turns to stare. "Honest mistake, friend..."';
   }else{
+    ST.falseAcc++;saveStats();sfx('wrong');
     const fine=Math.min(25,S.chips);S.chips=r2(S.chips-fine);
     for(const k of Object.keys(S.bets)){if(staked()>S.chips)delete S.bets[k];}
     S.result=`False accusation. -${fmt(fine)} chips`;S.line='"You calling me crooked? That round is on you."';
@@ -380,6 +443,7 @@ function tapRank(r,cop){
 }
 function place(key,cop){
   if(S.over)return;
+  sfx('chip');
   {
     const cur=S.bets[key];
     const had=cur&&cur.c===cop?cur.a:0;
@@ -489,6 +553,13 @@ function build(){
     disarm();resetPair();S.chips=1000;newDeck();amount=10;save();draw();
   };
   $('rulesBtn').onclick=()=>$('rules').showModal();
+  $('statsBtn').onclick=()=>{drawStats();$('stats').showModal();};
+  $('soundBtn').onclick=()=>{ST.sound=!ST.sound;saveStats();drawStats();sfx('chip');};
+  let sArmed=false;
+  $('statsReset').onclick=()=>{
+    if(!sArmed){sArmed=true;$('statsReset').textContent='Tap again to clear';setTimeout(()=>{sArmed=false;$('statsReset').textContent='Clear stats';},3000);return;}
+    sArmed=false;ST={...ST0,sound:ST.sound};saveStats();drawStats();$('statsReset').textContent='Clear stats';
+  };
 }
 /* ---------- pretend hand: never touches the real game ---------- */
 const LESSON=[
@@ -526,7 +597,7 @@ $('lessonNext').onclick=()=>{if(step===LESSON.length-1)$('learn').close();else{s
 $('advLink').onclick=()=>{$('learn').close();$('adv').showModal();$('adv').scrollTop=0;};
 $('advBack').onclick=e=>{e.preventDefault();$('adv').close();$('learn').showModal();};
 $('lessonQuit').onclick=()=>$('learn').close();
-load();build();draw();
+loadStats();load();build();draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </main>
