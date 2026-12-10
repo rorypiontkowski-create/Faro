@@ -209,7 +209,7 @@ dialog button{color:var(--paper)}
     <li><b>Last turn (house rule):</b> the last turn has three cards. Your bets stay on the table, and you can change them before the deal. Rank bets pay on the first two cards, but not on the third (the hock). If the first two match your rank, the house still takes half, as on any turn.</li>
     <li><b>Case commission:</b> when only one card of a rank is left, the house keeps 5% of that bet's wins. A small 5% marks those ranks.</li>
     <li><b>2 ranks:</b> tap <b>2 ranks</b>, then two ranks. A win on either pays even money, a loss on either loses, one of each is a push, and a matching pair takes half.</li>
-    <li><b>High card</b> wins when the winner outranks the loser (ace low). <b>Low card</b> wins when the winner is lower. Either one loses the other way, and on a pair the house takes half.</li>
+    <li><b>High card</b> wins when the winner outranks the loser. <b>Low card</b> wins when the winner is lower. The ace is low, so it is the lowest card. Either one loses the other way, and on a pair the house takes half.</li>
     <li><b>Call the turn:</b> with three cards left, name their order. Pays 4 to 1, or 2 to 1 if two match (the Wichita Faro rule).</li>
     <li><b>Cheating dealer:</b> he sometimes stacks a turn against your money. Watch for a tell. Accuse him before the next deal. Right: losses returned plus 50. Wrong: you pay 25.</li>
   </ul>
@@ -271,7 +271,7 @@ body.tutor main button:has(.dots.hl){opacity:1!important}
   <p><b>Three cards:</b> about 1% with a full box, 2.8% with 20 left, 6% with 10 left.</p>
   <p><b>Four cards:</b> about 1.6% with a full box, 4.3% with 20 left, 10% with 10 left.</p>
   <h3>Other bets</h3>
-  <p><b>High card or Low card:</b> about 3% all deck. They resolve every turn, so they add action.</p>
+  <p><b>High card or Low card:</b> about 3% all deck. The ace is low. They resolve every turn, so they add action.</p>
   <p><b>Two ranks:</b> about 1.7% with a full box, close to a single rank bet, but it resolves more often.</p>
   <p><b>Call the turn:</b> with three different ranks left it costs you 16.7%. With a pair left it is a fair bet at this table's 2 to 1.</p>
   <h3>Rules of thumb</h3>
@@ -765,7 +765,7 @@ const TSTEPS=[
  {x:'Deal.',tg:['#deal'],done:()=>S.turn>=5},
  {x:'Two 8s came out together. That is a split, and the house takes half your bet.',btn:'Next'},
  {x:'The dots show how many of a rank are left: two dots on the 8 means two left. At one left the house keeps 5% of wins. At none, that bet can never pay.',show:['.spot[data-r="8"] .dots'],btn:'Next'},
- {x:'High card wins when the second card outranks the first. Tap High card.',tg:['#high'],done:()=>S.bets.high&&!S.bets.high.c},
+ {x:'High card wins when the second card outranks the first. The ace is low. Tap High card.',tg:['#high'],done:()=>S.bets.high&&!S.bets.high.c},
  {x:'Deal.',tg:['#deal'],done:()=>S.turn>=6},
  {x:'A 3 lost and a Queen won, so High card paid 10. Low card is the opposite, and a pair costs half.',btn:'Next'},
  {x:'A deck plays 25 turns. Let us jump to turn 25, the last one, where only three cards are left. Your bets stay on the table.',btn:'Jump ahead',go:()=>{S.pos=49;S.turn=LAST;S.call=null;S.shown=null;S.result='';S.line='The last turn.';}},
