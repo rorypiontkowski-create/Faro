@@ -237,6 +237,8 @@ body.tutor .gear,body.tutor #statsBtn{visibility:hidden}
 body.tutor main button:not(.tg):not(.cb){opacity:.4}
 .tg{outline:3px solid var(--brass);outline-offset:2px;animation:pulse 1s infinite alternate;position:relative;z-index:1}
 .hl{outline:2px dashed var(--brass);outline-offset:2px}
+body.tutor main button:has(.dots.hl){opacity:1!important}
+.dots.hl{font-size:13px;padding:2px 6px;border-radius:6px;background:var(--brass);color:#1a0f0a;outline:2px solid #fff8;outline-offset:1px}
 @keyframes pulse{to{outline-color:#fff}}
 </style>
 <dialog id="learn" aria-labelledby="lessonTitle">
@@ -762,11 +764,11 @@ const TSTEPS=[
  {x:'Tap the 8 for 10.',tg:[win(8)],done:()=>S.bets[8]&&!S.bets[8].c},
  {x:'Deal.',tg:['#deal'],done:()=>S.turn>=5},
  {x:'Two 8s came out together. That is a split, and the house takes half your bet.',btn:'Next'},
- {x:'The dots show how many of a rank are left: two dots on the 8 means two left. At one left the house keeps 5% of wins. At none, that bet can never pay.',show:[win(8)],btn:'Next'},
+ {x:'The dots show how many of a rank are left: two dots on the 8 means two left. At one left the house keeps 5% of wins. At none, that bet can never pay.',show:['.spot[data-r="8"] .dots'],btn:'Next'},
  {x:'High card wins when the second card outranks the first. Tap High card.',tg:['#high'],done:()=>S.bets.high&&!S.bets.high.c},
  {x:'Deal.',tg:['#deal'],done:()=>S.turn>=6},
  {x:'A 3 lost and a Queen won, so High card paid 10. Low card is the opposite, and a pair costs half.',btn:'Next'},
- {x:'Now jump to the end of the deck. Only three cards are left, and the table is cleared.',btn:'Jump ahead',go:()=>{S.pos=49;S.turn=LAST;S.bets={};S.call=null;S.shown=null;S.result='';S.line='The last turn.';}},
+ {x:'A deck plays 25 turns. Let us jump to turn 25, the last one, where only three cards are left. Your bets stay on the table.',btn:'Jump ahead',go:()=>{S.pos=49;S.turn=LAST;S.call=null;S.shown=null;S.result='';S.line='The last turn.';}},
  {x:'The last turn deals three cards: loser, winner, hock. Call their exact order and it pays 4 to 1. Tap 9 · Q · 3.',lean:1,tg:callBtn,done:()=>S.call&&S.call.order.join()==='9,12,3'},
  {x:'Deal the last turn.',lean:1,tg:['#deal'],done:()=>S.over},
  {x:'It hit, and that pays 4 to 1. That is the whole deck. You know Faro. Ready for the real table?',lean:1,end:true}
