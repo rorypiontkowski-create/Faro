@@ -43,14 +43,15 @@ select{font:inherit;color:var(--paper);background:var(--wood2);border:1px solid 
 .stat b{display:block;font-size:19px;color:var(--brass)}
 .stat{font-size:12px;color:var(--dim)}
 main{position:relative}
-.gear{position:absolute;top:0;right:0;width:44px;height:44px;min-height:44px;padding:0;font-size:22px;line-height:1;background:transparent;border:0;color:var(--brass)}
+.gear{position:absolute;top:0;right:0;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;background:transparent;border:0;color:var(--brass)}
+.gear svg{filter:drop-shadow(0 1px 0 #0008)}
 .opt{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid #0002;font-size:16px}
 .opt input[type=checkbox]{width:22px;height:22px}.opt.vol{flex-direction:column;align-items:stretch;gap:6px}
 .note{font-size:12px;margin:10px 0 0;opacity:.8}
 #statsTable{width:100%;border-collapse:collapse}#statsTable td{padding:5px 2px;border-bottom:1px solid #0002}#statsTable td:last-child{text-align:right;font-weight:700}
 #stats .row button{flex:1;white-space:nowrap}
 </style>
-<button id="setBtn" aria-label="Settings" class="gear">⚙</button>
+<button id="setBtn" aria-label="Settings" class="gear"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M14.96 13.22L20.68 15.60M13.22 14.96L15.60 20.68M10.78 14.96L8.40 20.68M9.04 13.22L3.32 15.60M9.04 10.78L3.32 8.40M10.78 9.04L8.40 3.32M13.22 9.04L15.60 3.32M14.96 10.78L20.68 8.40" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/><circle cx="12" cy="12" r="3.6" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="#1a0f0a"/></svg></button>
 <h1 aria-label="Faro at the Silver Spur"><svg viewBox="0 0 340 92" class="logo" role="img" aria-label="Faro at the Silver Spur">
 <rect x="6" y="1" width="328" height="5" rx="2" fill="#2a2a2e"/><rect x="6" y="2" width="328" height="1.2" fill="#5a5a62"/>
 <g transform="rotate(.9 170 3)">
