@@ -70,7 +70,7 @@ main{position:relative}
   <button id="statsBtn">Stats</button>
 </div>
 <div class="row dealer">
-  <button id="learnBtn">Greenhorn?</button>
+  <button id="learnBtn">How to play</button>
   <select id="dealer" aria-label="Table">
     <option value="straight">Tenderfoot: simple</option>
     <option value="crooked">Outlaw: all features</option>
@@ -648,7 +648,7 @@ function draw(anim){
   document.querySelectorAll('[data-amt]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.amt===amount));
   $('accuse').hidden=!S.accusable;
   $('deal').textContent=S.over?'Shuffle a new deck':S.turn===LAST?'Deal the last turn':'Deal the turn';
-  $('learnBtn').textContent=S.cheat?'Outlaw rules':'Greenhorn?';
+  $('learnBtn').textContent=S.cheat?'Outlaw rules':'How to play';
   drawCall();if(TUT)tutorRender();fit();
 }
 function drawCall(){
@@ -719,7 +719,7 @@ function openHub(){
   const t=$('lessonTitle'),b=$('hubBody');b.replaceChildren();
   const add=(tag,html)=>{const e=document.createElement(tag);e.innerHTML=html;b.append(e);return e;};
   if(!S.cheat){
-    t.textContent='Greenhorn?';
+    t.textContent='How to play';
     add('p','New to Faro? Play a short practice hand with pretend chips. Glowing buttons show what to tap, and your real game stays untouched.');
   }else{
     t.textContent='Outlaw table';
