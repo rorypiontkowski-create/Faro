@@ -76,6 +76,12 @@ main{position:relative}
     <option value="crooked">Outlaw: all features</option>
   </select>
 </div>
+<div id="coach" role="status" aria-live="polite" hidden>
+  <div class="cTop"><span id="coachN"></span><button id="coachLeave" class="cb">Leave practice</button></div>
+  <p id="coachText"></p>
+  <div class="cBtns"><button id="coachNext" class="primary cb" hidden></button>
+    <span id="coachEnd" class="cBtns" hidden><button id="ceBack" class="primary cb">Play for real</button><button id="ceRules" class="cb">Full rules</button><button id="ceAdv" class="cb">Advanced strategy</button></span></div>
+</div>
 
 <style>
 .box{display:flex;justify-content:center;gap:18px;margin:4px 0 2px}
@@ -207,41 +213,40 @@ dialog button{color:var(--paper)}
     <li><b>Cheating dealer:</b> he sometimes stacks a turn against your money. Watch for a tell. Accuse him before the next deal. Right: losses returned plus 50. Wrong: you pay 25.</li>
   </ul>
   <p>Pretend chips only.</p>
-  <form method="dialog" class="row"><button value="back" id="rulesBack">Back to lesson</button><button class="primary">Back to the table</button></form>
+  <form method="dialog" class="row"><button value="back" id="rulesBack">Back</button><button class="primary">Back to the table</button></form>
 </dialog>
 
 <style>
-#learn{width:min(420px,94vw);text-align:center}
-.demo{background:var(--felt);border-radius:8px;padding:10px;color:var(--paper);min-height:178px}
-.demo .row{gap:12px;align-items:flex-start;font-size:12px}
-.demo .card{width:52px;height:72px;font-size:21px}
-.demo.sm .card{width:40px;height:56px;font-size:17px}
-.demo .cap{font-size:12px;margin:6px 0 2px;color:var(--brass)}
-.demo .card .chip{font-size:10px;min-width:24px;height:24px;line-height:20px}
-.demo .card.lose{background:#7a4a24;color:#f6d9b8}
-.demo .card.lose .dots{color:#f6d9b8}
-.demo .bet.hl{background:var(--brass);color:var(--ink);font-weight:700}
-.demo .bet{border:1px solid var(--brass);border-radius:14px;padding:2px 10px;margin-top:8px}
-#lessonText{min-height:118px;margin:10px 0}
-#learn{max-height:96vh}
+#learn{width:min(420px,94vw)}
+#learn .hubBtns{display:grid;gap:8px;margin:12px 0 8px}
+#learn .hubBtns .link{text-align:left}
+#learn ul{padding-left:18px;margin:8px 0}#learn li{margin:6px 0}
+#coach{background:var(--paper);color:var(--ink);border:2px solid var(--brass);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px;line-height:1.35}
+#coach .cTop{display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:.85}
+#coach p{margin:4px 0 6px;min-height:2.7em}
+#coach button{min-height:34px;padding:4px 12px;font-size:14px;background:var(--wood2);color:var(--paper);border:1px solid var(--brass);opacity:1}
+#coach button.primary{background:var(--brass);color:var(--ink)}
+#coach [hidden]{display:none!important}
+body.lean .controls.sides,body.lean .controls.chips,body.lean .controls.tools{display:none}
+#coach .cBtns{display:flex;gap:8px;flex-wrap:wrap}
+#coach.nudge{animation:nudge .35s}
+@keyframes nudge{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+body.tutor .row.dealer{display:none}
+body.tutor .gear,body.tutor #statsBtn{visibility:hidden}
+body.tutor main button:not(.tg):not(.cb){opacity:.4}
+.tg{outline:3px solid var(--brass);outline-offset:2px;animation:pulse 1s infinite alternate;position:relative;z-index:1}
+.hl{outline:2px dashed var(--brass);outline-offset:2px}
+@keyframes pulse{to{outline-color:#fff}}
 </style>
 <dialog id="learn" aria-labelledby="lessonTitle">
   <h2 id="lessonTitle"></h2>
-  <div class="demo">
-    <div class="cap" id="demoCap" hidden></div>
-    <div class="row" id="demoCards"></div>
-    <div class="cap" id="demoCap2" hidden></div>
-    <div class="row" id="demoCards2"></div>
-    <div class="row" id="demoBets"></div>
-    <div id="demoChips"></div>
+  <div id="hubBody"></div>
+  <div class="hubBtns">
+    <button id="startPractice" class="primary">Start the practice hand</button>
+    <button id="rulesLink" class="link lnk">Full rules →</button>
+    <button id="advLink" class="link lnk">Advanced strategy →</button>
   </div>
-  <p id="lessonText" aria-live="polite"></p>
-  <p><button id="rulesLink" class="link lnk" hidden>Full rules →</button><button id="advLink" class="link lnk" hidden>Advanced strategy →</button></p>
-  <div class="row">
-    <button id="lessonBack">Back</button>
-    <button id="lessonNext" class="primary">Next</button>
-    <button id="lessonQuit">Leave</button>
-  </div>
+  <form method="dialog"><button>Close</button></form>
 </dialog>
 
 <style>
@@ -278,7 +283,7 @@ dialog button{color:var(--paper)}
   <p>A right accusation returns your losses plus 50. A wrong one costs 25. So accuse every time you lose with a tell. Do not accuse with no tell, which loses money over time.</p>
   <h3>The plan</h3>
   <p>Play the cheating dealer. Keep bets small and steady, on ranks with two or three left early and one-card ranks late. Accuse on tells. The accusations are your only real source of profit.</p>
-  <form method="dialog" class="row"><button value="back" id="advBack">Back to lesson</button><button class="primary">Let's play</button></form>
+  <form method="dialog" class="row"><button value="back" id="advBack">Back</button><button class="primary">Let's play</button></form>
 </dialog>
 
 <script>
@@ -476,6 +481,7 @@ function stopMusic(){clearInterval(MU.timer);MU.timer=null;MU.on=false;}
 function syncMusic(){if(ST.music){if(!MU.on)startMusic();}else stopMusic();}
 
 function tally(net,{busted=false,finished=false}={}){
+  if(TUT)return;
   ST.turns++;
   if(net>ST.bigWin)ST.bigWin=net;
   if(-net>ST.bigLoss)ST.bigLoss=-net;
@@ -491,6 +497,7 @@ function drawStats(){
 }
 
 /* ---------- state ---------- */
+let TUT=null;
 let S, amount=10, busy=false, pairMode=false, pairFirst=null, loseSide=false;
 function newDeck(){
   const deck=shuffle(Math.random);
@@ -504,7 +511,7 @@ function load(){
   }catch(e){}
   S={chips:1000,cheat:false};newDeck();
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function save(){if(TUT)return;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 const staked=()=>Object.values(S.bets).reduce((t,b)=>t+b.a,0)+(S.call?S.call.a:0);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
@@ -641,7 +648,8 @@ function draw(anim){
   document.querySelectorAll('[data-amt]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.amt===amount));
   $('accuse').hidden=!S.accusable;
   $('deal').textContent=S.over?'Shuffle a new deck':S.turn===LAST?'Deal the last turn':'Deal the turn';
-  drawCall();fit();
+  $('learnBtn').textContent=S.cheat?'Outlaw rules':'Greenhorn?';
+  drawCall();if(TUT)tutorRender();fit();
 }
 function drawCall(){
   const on=!S.over&&S.turn===LAST;
@@ -706,54 +714,102 @@ function build(){
   };
 }
 /* ---------- pretend hand: never touches the real game ---------- */
-const LESSON=[
- {t:'Pull up a chair',x:"Here's a pretend hand with 100 pretend chips. Your real stack stays put. The first card, the soda, is dead.",c:[['Soda','9♣']],b:[],n:100},
- {t:'Lay your bets',x:'With Bet to win selected, tap the King for 10. Switch to Bet to lose and tap the 4 for 10. That card turns brown.',r:[['K','●●●●','','10','Win'],['4','●●●●','lose','10','Lose']],c:[],b:[],n:100},
- {t:'A fine turn',x:'First card loses, second wins. The 4 lost and the King won, so both bets pay 10.',c:[['Loses','4♦'],['Wins','K♠']],b:['10 on K','10 on 4 to lose'],n:120},
- {t:'A quiet turn',x:'Neither of your ranks showed. Your bets sit tight for the next turn.',c:[['Loses','7♥'],['Wins','2♣']],b:['10 on K','10 on 4 to lose'],n:120},
- {t:'Claws of the tiger',x:'The King lost this time, so that 10 is gone. Your 4-to-lose bet is still riding.',c:[['Loses','K♥'],['Wins','J♣']],b:['10 on 4 to lose'],n:110},
- {t:'A split',x:'You added 10 on the 8, and two 8s came out together. The house takes half.',c:[['Loses','8♠'],['Wins','8♦']],b:['10 on 4 to lose'],n:105},
- {t:'Two ranks at once',x:'Tap 2 ranks, then the King, then the Queen. You win if either wins and lose if either loses. Here the King lost and the Queen won, so it is a push.',c:[['Loses','K♠'],['Wins','Q♦']],b:['10 on K+Q'],n:105},
- {t:'Call the turn',x:'Later, only a 3, a 9 and a Queen remain. You bet 10 on the exact order: 9, Queen, 3. It hits and pays 4 to 1.',c:[['Loses','9♦'],['Wins','Q♣'],['Hock','3♥']],b:['10 on 9 · Q · 3'],n:145},
- {t:'Strategy: watch the case',x:'The dots show what is left. Splits are the house edge, so early on favor ranks with two or three cards left. A rank with one card left cannot split, but the house keeps 5% of its wins. No dots means that bet can never pay.',r:[['Q','●●○○','','','2 left: good'],['7','●○○○','','','1 left: 5% fee'],['J','○○○○','','','Dead']],c:[],b:[],n:145},
- {t:'Strategy: side bets',x:'Win or lose, the odds are the same. High and Low card cost about 3% from the first deal. A two-rank bet costs about the same as a one-rank bet but resolves more often.',c:[],b:['Bet to lose: same odds','High or Low: about 3%','2 ranks: about the same'],n:145},
- {t:'Strategy: the last turn',x:'Three different ranks pay 4 to 1 on a 5 to 1 shot, so skip it or bet small. With a pair left, 2 to 1 is fair. This table pays that, as Wichita Faro does.',sm:1,cap:'Three different left: poor',c:[['Left','9♦'],['Left','Q♣'],['Left','3♥']],cap2:'A pair left: fair',c2:[['Left','7♠'],['Left','7♦'],['Left','J♣']],b:[],n:145},
- {t:'Strategy: the cheat',x:'Bigger stakes tempt him, so keep bets modest. Accuse when you lose and see a tell. Some tells are bluffs. Even played well, Faro will not hand you an edge.',c:[['Loses','K♥'],['Wins','J♣']],b:['"The dealer adjusts his cuff."','!Call him a cheat!'],n:145},
- {t:'Your turn, partner',x:'Pick a chip, tap a rank, then deal. Tap a chip on the table to take that bet back.',r:[['K','●●●●','','100','Tap a rank']],c:[],b:['10','25','!100','150','!Deal the turn'],n:145}
-];
-let step=0;
-function node(tag,cls,text){const e=document.createElement(tag);e.className=cls;e.textContent=text;return e;}
-function lesson(){
-  const L=LESSON[step];
-  $('lessonTitle').textContent=L.t;$('lessonText').textContent=L.x;
-  const cardsOf=arr=>arr.map(([label,card])=>{
-    const d=node('div','slot','');
-    d.append(node('div','card flip'+(/[♥♦]/.test(card)?' red':''),card),label);return d;
-  });
-  const spotsOf=arr=>arr.map(([rk,dots,cls,chip,label])=>{
-    const d=node('div','slot',''),c=node('div','card'+(cls?' '+cls:''),'');
-    c.style.position='relative';c.append(node('span','',rk),node('div','dots',dots));
-    if(chip)c.append(node('div','chip'+(cls==='lose'?' ct':''),chip));
-    d.append(c,label||'');return d;
-  });
-  $('demoCards').replaceChildren(...(L.r?spotsOf(L.r):cardsOf(L.c)));
-  $('demoCap2').hidden=!L.cap;
-  $('demoCards2').replaceChildren(...(L.c2?cardsOf(L.c2):[]));
-  $('demoCap').hidden=!L.cap;if(L.cap){$('demoCap').textContent=L.cap;$('demoCap2').textContent=L.cap2;}
-  document.querySelector('.demo').classList.toggle('sm',!!L.sm);
-  $('demoBets').replaceChildren(...L.b.map(t=>t[0]==='!'?node('span','bet hl',t.slice(1)):node('span','bet',t)));
-  $('demoChips').textContent=`Pretend chips: ${L.n}`;
-  $('lessonBack').disabled=step===0;$('advLink').hidden=step!==LESSON.length-1;$('rulesLink').hidden=!(step===0||step===LESSON.length-1);
-  $('lessonNext').textContent=step===LESSON.length-1?"Let's play":'Next';
+/* ---------- hub (Greenhorn / Outlaw rules) ---------- */
+function openHub(){
+  const t=$('lessonTitle'),b=$('hubBody');b.replaceChildren();
+  const add=(tag,html)=>{const e=document.createElement(tag);e.innerHTML=html;b.append(e);return e;};
+  if(!S.cheat){
+    t.textContent='Greenhorn?';
+    add('p','New to Faro? Play a short practice hand with pretend chips. Glowing buttons show what to tap, and your real game stays untouched.');
+  }else{
+    t.textContent='Outlaw table';
+    add('p','Same game as Tenderfoot, with two extras.');
+    add('ul','<li><b>Cheating dealer:</b> when you have money down he sometimes stacks a turn against you, more often on big stakes. He never cheats on the last turn. Watch for a tell: a lingering thumb, a faint click, a cough.</li><li><b>Accuse him</b> before the next deal. Right: your losses come back plus 50. Wrong: you pay 25. Some tells are bluffs.</li><li><b>2 ranks:</b> tap 2 ranks, then two cards. You win if either wins, lose if either loses, one of each is a push, and a matching pair takes half.</li>');
+    add('p','New to Faro? Learn the basics on the Tenderfoot table first.');
+  }
+  $('startPractice').hidden=!!S.cheat;
+  $('learn').showModal();
 }
-$('learnBtn').onclick=()=>{step=0;lesson();$('learn').showModal();};
-$('lessonBack').onclick=()=>{step--;lesson();};
-$('lessonNext').onclick=()=>{if(step===LESSON.length-1)$('learn').close();else{step++;lesson();}};
+$('learnBtn').onclick=openHub;
 $('rulesLink').onclick=()=>{$('learn').close();$('rules').showModal();$('rules').scrollTop=0;};
-$('rulesBack').onclick=e=>{e.preventDefault();$('rules').close();$('learn').showModal();};
 $('advLink').onclick=()=>{$('learn').close();$('adv').showModal();$('adv').scrollTop=0;};
-$('advBack').onclick=e=>{e.preventDefault();$('adv').close();$('learn').showModal();};
-$('lessonQuit').onclick=()=>$('learn').close();
+$('rulesBack').onclick=e=>{e.preventDefault();$('rules').close();openHub();};
+$('advBack').onclick=e=>{e.preventDefault();$('adv').close();openHub();};
+
+/* ---------- guided practice hand ---------- */
+const PD=[[9,3],[4,2],[13,0],[7,1],[2,3],[13,1],[11,3],[8,0],[8,2],[3,0],[12,1]];
+function practiceDeck(){
+  const first=PD.map(([r,s])=>({r,s})),last=[[9,2],[12,3],[3,1]].map(([r,s])=>({r,s}));
+  const used=new Set([...first,...last].map(c=>c.r+'-'+c.s)),rest=[];
+  for(let s=0;s<4;s++)for(let r=1;r<=13;r++)if(!used.has(r+'-'+s))rest.push({r,s});
+  return [...first,...rest,...last];
+}
+const win=r=>`.spot[data-r="${r}"] .win`;
+const callBtn=()=>[...document.querySelectorAll('#callPicks button')].filter(b=>b.textContent.startsWith('9 · Q · 3'));
+const TSTEPS=[
+ {x:'Welcome, greenhorn. This is a practice hand with 100 pretend chips. Tap whatever glows.',btn:'Start'},
+ {x:'The first card, the soda, is dead. Tap the King to bet 10 that it wins.',tg:[win(13)],done:()=>S.bets[13]&&!S.bets[13].c},
+ {x:'Now a bet against a card. Tap Bet to lose.',tg:['#sideL'],done:()=>loseSide},
+ {x:'Tap the 4. It turns brown: you win if the 4 loses.',tg:[win(4)],done:()=>S.bets[4]&&S.bets[4].c},
+ {x:'Deal the turn. One card loses and one wins.',tg:['#deal'],done:()=>S.turn>=2},
+ {x:'The 4 lost and the King won, so both bets paid 10. Winning bets stay on the table.',btn:'Next'},
+ {x:'Deal again.',tg:['#deal'],done:()=>S.turn>=3},
+ {x:'Neither of your ranks came out, so nothing moves. Bets sit tight until their rank shows.',btn:'Next'},
+ {x:'Deal again.',tg:['#deal'],done:()=>S.turn>=4},
+ {x:'The King lost, so that 10 is gone. Your bet on the 4 to lose is still riding.',btn:'Next'},
+ {x:'Tap Bet to win, then you will bet on the 8.',tg:['#sideW'],done:()=>!loseSide},
+ {x:'Tap the 8 for 10.',tg:[win(8)],done:()=>S.bets[8]&&!S.bets[8].c},
+ {x:'Deal.',tg:['#deal'],done:()=>S.turn>=5},
+ {x:'Two 8s came out together. That is a split, and the house takes half your bet.',btn:'Next'},
+ {x:'The dots show how many of a rank are left: two dots on the 8 means two left. At one left the house keeps 5% of wins. At none, that bet can never pay.',show:[win(8)],btn:'Next'},
+ {x:'High card wins when the second card outranks the first. Tap High card.',tg:['#high'],done:()=>S.bets.high&&!S.bets.high.c},
+ {x:'Deal.',tg:['#deal'],done:()=>S.turn>=6},
+ {x:'A 3 lost and a Queen won, so High card paid 10. Low card is the opposite, and a pair costs half.',btn:'Next'},
+ {x:'Now jump to the end of the deck. Only three cards are left, and the table is cleared.',btn:'Jump ahead',go:()=>{S.pos=49;S.turn=LAST;S.bets={};S.call=null;S.shown=null;S.result='';S.line='The last turn.';}},
+ {x:'The last turn deals three cards: loser, winner, hock. Call their exact order and it pays 4 to 1. Tap 9 · Q · 3.',lean:1,tg:callBtn,done:()=>S.call&&S.call.order.join()==='9,12,3'},
+ {x:'Deal the last turn.',lean:1,tg:['#deal'],done:()=>S.over},
+ {x:'It hit, and that pays 4 to 1. That is the whole deck. You know Faro. Ready for the real table?',lean:1,end:true}
+];
+let REAL=null;
+const els=l=>(typeof l==='function'?l():l||[]).flatMap(q=>typeof q==='string'?[...document.querySelectorAll(q)]:[q]);
+function startPractice(){
+  if(TUT)return;
+  REAL={S,amount,loseSide};
+  S={chips:100,cheat:false,deck:practiceDeck(),pos:1,turn:1,bets:{},call:null,shown:null,accusable:null,over:false,line:'Practice hand. The soda is the 9♣.',result:''};
+  amount=10;loseSide=false;resetPair();busy=false;
+  TUT={i:0};document.body.classList.add('tutor');$('coach').hidden=false;
+  $('learn').close();draw();
+}
+function exitPractice(){
+  if(!TUT)return;
+  TUT=null;({S,amount,loseSide}=REAL);REAL=null;
+  document.body.classList.remove('tutor','lean');$('coach').hidden=true;
+  document.querySelectorAll('.tg,.hl').forEach(e=>e.classList.remove('tg','hl'));
+  resetPair();draw();
+}
+function tutorRender(){
+  let st=TSTEPS[TUT.i];
+  while(st&&st.done&&st.done()){TUT.i++;st=TSTEPS[TUT.i];}
+  if(!st){exitPractice();return;}
+  document.querySelectorAll('.tg,.hl').forEach(e=>e.classList.remove('tg','hl'));
+  els(st.tg).forEach(e=>e.classList.add('tg'));
+  els(st.show).forEach(e=>e.classList.add('hl'));
+  $('coachN').textContent=`${TUT.i+1} / ${TSTEPS.length}`;
+  $('coachText').textContent=st.x;
+  $('coachNext').hidden=!st.btn;$('coachNext').textContent=st.btn||'';
+  $('coachEnd').hidden=!st.end;document.body.classList.toggle('lean',!!st.lean);
+}
+$('startPractice').onclick=startPractice;
+$('coachNext').onclick=()=>{const st=TSTEPS[TUT.i];if(st.go)st.go();TUT.i++;draw();};
+$('coachLeave').onclick=exitPractice;
+$('ceBack').onclick=exitPractice;
+$('ceRules').onclick=()=>{exitPractice();$('rules').showModal();$('rules').scrollTop=0;};
+$('ceAdv').onclick=()=>{exitPractice();$('adv').showModal();$('adv').scrollTop=0;};
+document.addEventListener('click',e=>{
+  if(!TUT||e.target.closest('#coach,.tg'))return;
+  e.preventDefault();e.stopPropagation();
+  const c=$('coach');c.classList.remove('nudge');void c.offsetWidth;c.classList.add('nudge');
+},true);
 if(FEEDBACK_URL){$('fbLink').href=FEEDBACK_URL;}else{$('fbRow').hidden=true;}
 loadStats();load();build();draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
