@@ -378,6 +378,16 @@ function tone(f,t0,d,type='triangle',g=.12){
   v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+d);
   o.connect(v);v.connect(AC.destination);o.start(t);o.stop(t+d+.02);
 }
+function nz(t0,d,fc,g,q=1){
+  if(!AC)return;
+  const n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);
+  for(let i=0;i<n;i++)a[i]=Math.random()*2-1;
+  const src=AC.createBufferSource();src.buffer=b;
+  const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=fc;f.Q.value=q;
+  const v=AC.createGain(),t=AC.currentTime+t0;
+  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+d);
+  src.connect(f);f.connect(v);v.connect(AC.destination);src.start(t);
+}
 function sfx(n){
   if(!ST.sound)return;
   try{
@@ -392,6 +402,9 @@ function sfx(n){
       bust:()=>[262,220,185,147].forEach((f,i)=>tone(f,i*.16,.35,'sawtooth',.07)),
       catch:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.3)),
       wrong:()=>{tone(150,0,.25,'square',.06);},
+      tellTap:()=>{tone(105,0,.07,'sine',.09);tone(88,.13,.08,'sine',.07);},
+      tellClick:()=>{tone(2100,0,.018,'square',.022);nz(0,.03,3200,.05,2);},
+      tellCough:()=>{nz(0,.11,700,.16,.9);nz(.17,.15,550,.13,.9);tone(160,.17,.1,'triangle',.02);},
     })[n]();
   }catch(e){}
 }
@@ -544,6 +557,7 @@ function deal(){
   if(S.shown.tell)S.line=pick(["The dealer's thumb lingers on the box.","You hear a faint click under the table.","The dealer coughs and adjusts his cuff."]);
   else if(S.cheat&&Math.random()<.08)S.line=pick(["The dealer adjusts his cuff.","The dealer's thumb lingers on the box."]);
   else S.line=net>0?pick(['"Lady Luck is sweet on you."','"Enjoy it while it lasts, friend."']):net<0?pick(['"House thanks you kindly."','"Buck the tiger, get the claws."']):pick(['"Cards are shy tonight."','The piano plays on.']);
+  const tellK=S.cheat&&!TUT?(/thumb/.test(S.line)?'tellTap':/click/.test(S.line)?'tellClick':/coughs/.test(S.line)?'tellCough':null):null;
   const busted=S.chips<=0;
   S.pos+=final?3:2;
   if(final){S.over=true;S.bets={};S.line='That is the deck. Shuffle up for another.';}
@@ -553,6 +567,7 @@ function deal(){
   if(S.chips<=0){S.chips=0;S.bets={};S.line="You're cleaned out. Deal again for a fresh stake.";S.over=true;S.accusable=S.cheat&&!final?S.accusable:null;}
   tally(net,{busted,finished:final||busted});
   sfx(busted?'bust':l.r===w.r&&Object.keys(before).length?'split':net>0?'win':net<0?'lose':'deal');
+  if(tellK)setTimeout(()=>sfx(tellK),550);
   save();draw(true);
 }
 function accuse(){
